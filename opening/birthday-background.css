@@ -1,0 +1,61 @@
+/* Original fonts, layout and timeline are unchanged. Birthday backdrop only. */
+body { color:#fff0e6; background:#190f15; }
+body:before {
+  content:''; position:fixed; inset:0; z-index:-2;
+  background:radial-gradient(ellipse at 48% 40%,#73233f99,transparent 62%),
+    radial-gradient(ellipse at 15% 80%,#a5435333,transparent 38%),
+    radial-gradient(ellipse at 90% 10%,#bd8e4820,transparent 40%),#190f15;
+}
+body:after {
+  content:''; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.36;
+  background:radial-gradient(circle at 8% 15%,#f5cd9677 0 1px,transparent 2px),
+    radial-gradient(circle at 81% 28%,#ffb4cf99 0 1px,transparent 2px),
+    radial-gradient(circle at 21% 68%,#f5cd9677 0 1px,transparent 2px);
+  background-size:260px 320px;
+}
+.container { max-width:100%; min-height:100dvh; }
+.four .text-box { max-width:calc(100% - 44px); border-color:#dca5b477; }
+
+.opening-decoration, .opening-fireworks { position:fixed; inset:0; pointer-events:none; overflow:hidden; contain:layout style paint; }
+.opening-decoration { z-index:-1; }
+.opening-decoration span { position:absolute; left:var(--x); top:var(--y); will-change:transform,opacity; }
+.ambient-star { color:#f3d6a1; font-size:15px; text-shadow:0 0 12px #ffd6aa88; animation:glitter 3.8s var(--delay) ease-in-out infinite; }
+.ambient-star:nth-child(3n) { color:#ffc1d3; font-size:10px; }
+.ambient-balloon {
+  width:clamp(30px,5vw,65px); height:clamp(42px,7vw,85px); border-radius:50% 50% 44% 44%;
+  background:radial-gradient(ellipse at 28% 22%,#fff2e5b0,#ef709a80 32%,#571f3e77 80%);
+  border:1px solid #ffb8d140; box-shadow:0 0 25px #ed6f9520;
+  animation:ambient-rise var(--duration) var(--delay) ease-in-out infinite;
+}
+.ambient-balloon:after { content:''; position:absolute; left:50%; top:100%; width:14px; height:90px; border-left:1px solid #f0c0ae55; border-radius:50%; }
+@keyframes ambient-rise { 0%,100% { transform:translateY(35px) rotate(-6deg); } 50% { transform:translateY(-45px) rotate(6deg); } }
+@keyframes glitter { 0%,100% { opacity:.12; transform:scale(.65); } 50% { opacity:.8; transform:scale(1.2); } }
+.girl-dp { filter:drop-shadow(0 0 25px #ff659277); }
+.six .girl-dp { width:clamp(85px,18vw,145px); }
+.wish-hbd { padding:14px; text-shadow:0 0 32px #ff638d66; line-height:1.25; }
+.container .six { top:22vh; }
+.container .countdown { top:0; height:100dvh; pointer-events:none; }
+.countdown span { position:absolute; inset:0; display:grid; place-items:center; visibility:hidden;
+  font-size:clamp(110px,25vw,210px); font-weight:700; color:#ffe0b1; text-shadow:0 0 45px #ff718488; }
+.container .nine { top:25vh; visibility:hidden; padding:0 18px; box-sizing:border-box; }
+.nine h2 { font-size:clamp(38px,7vw,76px); line-height:1.15; margin:20px 0 32px; text-shadow:0 0 35px #ff6d9b88; }
+.nine h2 span { display:block; color:#ffafd0; margin-top:12px; }
+#enter-website { display:inline-block; box-sizing:border-box; text-decoration:none; padding:16px 23px; min-height:48px; max-width:100%; border:1px solid #edb9c77a;
+  background:#72223e77; border-radius:30px; font:inherit; color:#fff1db; cursor:pointer; box-shadow:0 0 30px #fd69912b; }
+#enter-website:hover, #enter-website:focus-visible { background:#98345299; box-shadow:0 0 36px #fd699155; }
+.opening-fireworks { z-index:2; }
+.opening-fireworks > div { position:absolute; left:var(--x); top:var(--y); }
+.opening-fireworks i { display:block; position:absolute; width:4px; height:4px; border-radius:50%;
+  background:var(--color); box-shadow:0 0 9px var(--color); opacity:0; }
+.birthday-fireworks .opening-fireworks i { animation:firework-burst 1.7s var(--delay) ease-out 2; }
+@keyframes firework-burst {
+  0% { transform:translate(0,35px) scale(.2); opacity:0; }
+  12% { transform:translate(0,0) scale(.4); opacity:1; }
+  72% { opacity:.9; }
+  100% { transform:translate(var(--dx),var(--dy)) scale(.3); opacity:0; }
+}
+body.paused *, body.paused *:before, body.paused *:after { animation-play-state:paused!important; }
+@media(max-width:500px) { .ambient-balloon { opacity:.5; } .girl-dp { filter:none; } }
+@media(prefers-reduced-motion:reduce) {
+  .opening-decoration *, .opening-fireworks i { animation:none!important; }
+}

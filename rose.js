@@ -16,10 +16,6 @@
   const duration = 20;
   const clamp = n => Math.max(0, Math.min(1, n));
   const smooth = n => clamp(n) ** 2 * (3 - 2 * clamp(n));
-  // One half of the opening heart, from its tip to the dip between the lobes.
-  const heart = [[0,.96],[.16,.82],[.31,.7],[.45,.58],[.59,.45],
-    [.73,.3],[.85,.14],[.94,-.03],[.99,-.21],[1,-.39],[.96,-.57],
-    [.87,-.72],[.73,-.82],[.55,-.86],[.37,-.84],[.21,-.76],[.09,-.63],[0,-.49]];
   class TextRose {
     static get translations() { return phrases; }
     constructor(canvas) {
@@ -46,6 +42,9 @@
       this.generation = 1;
       this.generationElapsed = null;
       this.visible = true;
+      this._petalPool = [];
+      this._projected = [];
+      this._occupied = new Map();
       this.makeGeometry();
       this.makeFlights();
       this.makeSprites();
@@ -291,21 +290,14 @@
     makeFlights() {
       // Sample by time so the streams stay evenly spaced as petal density changes.
       this.flights = [];
-      const half = heart.length - 1;
       let cursor = 0;
       for (let i = 0; ; i++) {
-        const opening = i < half * 2;
-        const at = opening ? 1.4 + i * .1 : 4.8 + (i - half*2) / 16;
+        const at = 1.4 + i / 16;
         if (at > duration || cursor >= this.count) break;
-        while (cursor < this.count - 1 && this.growthOrder[cursor].arrival < at) cursor++;
+        while (cursor < this.count-1 && this.growthOrder[cursor].arrival < at) cursor++;
         const point = this.growthOrder[cursor++];
-        // The incoming word and the lettering at its destination are identical.
         point.word = i % words.length;
-        const side = i % 2 ? -1 : 1;
-        const slot = opening ? heart[Math.ceil(i/2)] : null;
-        if (opening && i && Math.ceil(i/2) % 2 !== 0) continue;
-        if (opening && i) point.word = (Math.floor((i+1)/4)*2 - (i%2)) % words.length;
-        this.flights.push({point, side, slot, index:i});
+        this.flights.push({point, side:i%2?-1:1, index:i});
       }
     }
     makeSprites() {
@@ -355,7 +347,10 @@
       if (this.generationElapsed !== null) {
         this.generationElapsed += elapsed;
         this.generation = Math.min(1, this.generationElapsed / (duration * 1000));
-        if (this.generation === 1) this.generationElapsed = null;
+        if (this.generation === 1) {
+          this.generationElapsed = null;
+          this.onGenerationEnd?.();
+        }
       }
       const ease = 1 - Math.exp(-Math.max(1, delta) / 120);
       this.hoverX += (this.targetHoverX - this.hoverX) * ease;
@@ -387,8 +382,10 @@
       ctx.textBaseline = 'middle';
       ctx.globalAlpha = opacity * (.16 + pulse * .02);
       ctx.fillStyle = '#e4a1b6';
-      ctx.shadowColor = '#bb426640';
-      ctx.shadowBlur = size * .12;
+      if (!this.phone) {
+        ctx.shadowColor = '#bb426640';
+        ctx.shadowBlur = size * .12;
+      }
       lines.forEach((line, i) => {
         ctx.fillText(line, w / 2, centerY + span * .32 + (i - 1) * size * 1.08, w * .9);
       });
@@ -425,8 +422,10 @@
         foil.addColorStop(.79,gold ? '#782e21' : '#750d38');
         foil.addColorStop(1,gold ? '#ffcb80' : '#ff82a8');
         ctx.fillStyle = foil;
-        ctx.shadowColor = gold ? '#ffa34b70' : '#ff366b88';
-        ctx.shadowBlur = size * .8;
+        if (!this.phone) {
+          ctx.shadowColor = gold ? '#ffa34b70' : '#ff366b88';
+          ctx.shadowBlur = size * .8;
+        }
         ctx.beginPath(); ctx.moveTo(0,.95);
         ctx.bezierCurveTo(-.26,.64,-1,.24,-1,-.33);
         ctx.bezierCurveTo(-1,-.97,-.31,-1.1,0,-.59);
@@ -510,10 +509,26 @@
           } else p.screen = project(p);
         }
         const mesh = this.phone && this.zoom < 1.6 ? this.smallSurfaces : this.surfaces;
-        const petals = mesh.filter(surface => surface.start <= seconds).map(surface => {
-          const corners = surface.corners.map(p => p.screen);
-          return { surface, corners, depth: corners.reduce((sum, p) => sum + p.depth, 0) / 4 };
-        }).sort((a, b) => b.depth - a.depth);
+        const petals = this._petalPool;
+        let petalCount = 0;
+        for (let i = 0; i < mesh.length; i++) {
+          const surface = mesh[i];
+          if (surface.start > seconds) continue;
+          const sc = surface.corners;
+          const c0 = sc[0].screen, c1 = sc[1].screen, c2 = sc[2].screen, c3 = sc[3].screen;
+          let entry = petals[petalCount];
+          if (!entry) {
+            entry = { surface, corners: [c0, c1, c2, c3], depth: 0 };
+            petals[petalCount] = entry;
+          } else {
+            entry.surface = surface;
+            entry.corners[0] = c0; entry.corners[1] = c1; entry.corners[2] = c2; entry.corners[3] = c3;
+          }
+          entry.depth = (c0.depth + c1.depth + c2.depth + c3.depth) * .25;
+          petalCount++;
+        }
+        petals.length = petalCount;
+        petals.sort((a, b) => b.depth - a.depth);
         ctx.globalAlpha = Math.min(1, (6 - this.zoom) / 2);
         // A gently bowed stem supports the bloom.
         ctx.strokeStyle = '#628263';
@@ -571,7 +586,8 @@
         ctx.globalAlpha = 1;
       }
       const detail = this.zoom >= 6;
-      const projected = [];
+      const projected = this._projected;
+      projected.length = 0;
       const stride = this.phone && this.zoom < 1.6 ? 5 : 1;
       for (let i = 0; i < visibleCount; i++) {
         const p = this.growthOrder[i];
@@ -588,7 +604,8 @@
         projected.push(point);
       }
       projected.sort((a,b) => detail ? a.depth - b.depth : b.depth - a.depth);
-      const occupied = new Map();
+      const occupied = this._occupied;
+      occupied.clear();
       for (const point of projected) {
         const p = point.p;
         const sprite = this.sprites[p.green ? 1 : 0][p.word];
@@ -649,21 +666,13 @@
       ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      for (const {point, side, slot, index} of this.flights) {
+      for (const {point, side, index} of this.flights) {
         const left = point.arrival - seconds;
-        if (left <= 0 || (!slot && left > 2.65)) continue;
+        if (left <= 0 || left > 2.65) continue;
         const target = project(point);
         const x = w * .5 + this.panX + target.x * zoom;
         const y = this.height * .43 + this.panY + target.y * zoom;
         let sx, sy, size, opacity = strength;
-        if (slot) {
-          // Peel paired words away from the tip of the heart up to its crown.
-          const t = smooth(left / Math.min(1.55, point.arrival - 1.05));
-          const bow = .15 * Math.sin(Math.PI * t);
-          sx = x + (w*.5 - x)*t + side * radius * (slot[0]*pulse*t + bow);
-          sy = y + (centerY - y)*t + radius * (slot[1]*pulse*t - bow);
-          size = 4 + (Math.min(22, radius * .095) - 4) * smooth(t * 1.75);
-        } else {
           // Two waves drift in from opposite sides, easing into the moving 3D surface.
           const u = left / 2.65;
           const t = smooth(u * 1.9);
@@ -674,24 +683,13 @@
           sy = y + (centerY - y)*t + span * .36 * bend * Math.sin(phase);
           size = 4 + Math.min(17, radius * .08) * smooth(u * 3);
           opacity *= smooth((1-u) * 5) * (.76 + .24*Math.cos(phase));
-        }
         const text = words[point.word];
         const em = (this.sprites[0][point.word].width - 8) / 22;
-        let tilt = 0;
-        if (slot) {
-          const j = Math.ceil(index/2);
-          if (j > 0) {
-            const dx = heart[j+1][0] - heart[j-1][0];
-            const dy = heart[j+1][1] - heart[j-1][1];
-            tilt = Math.atan(side * dy / dx) * smooth(left / .85);
-          }
-          size = Math.min(size, radius * (j ? .31 : .36) / em);
-        } else size = Math.min(size, w * .26 / em);
+        size = Math.min(size, w * .26 / em);
         const half = size * em / 2;
         opacity *= smooth((Math.min(sx, w-sx) - half) / 14);
         // Fade smoothly at crossings instead of switching whole words on and off.
         for (const b of occupied) {
-          if (slot && left > .85) break;
           const gap = Math.max(Math.abs(sx-b.x)/(half+b.half+2),
             Math.abs(sy-b.y)/((size+b.size)*.55));
           opacity *= smooth((gap-.8)/.35);
@@ -706,11 +704,15 @@
         ctx.shadowColor = gold ? '#ffac38' : '#ff3985';
         ctx.save();
         ctx.translate(sx,sy);
-        ctx.rotate(tilt);
-        ctx.shadowBlur = size * .9;
-        ctx.fillText(text, 0, 0);
-        ctx.shadowBlur = size * .28;
-        ctx.fillText(text, 0, 0);
+        if (this.phone) {
+          ctx.shadowBlur = Math.min(6, Math.max(1, size * .45));
+          ctx.fillText(text, 0, 0);
+        } else {
+          ctx.shadowBlur = size * .9;
+          ctx.fillText(text, 0, 0);
+          ctx.shadowBlur = size * .28;
+          ctx.fillText(text, 0, 0);
+        }
         ctx.restore();
       }
       ctx.restore();

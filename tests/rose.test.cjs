@@ -479,7 +479,7 @@ test('incoming energy uses glowing words only and clears at close zoom and compl
   assert.equal(calls, 0);
 });
 
-test('the heart begins with I love you and each flight lands on a unique flower word', () => {
+test('flower starts with incoming complete phrases without a heart outline', () => {
   const {rose, frame, textDraws} = setup();
   rose.startGeneration();
   textDraws.length = 0;
@@ -488,7 +488,8 @@ test('the heart begins with I love you and each flight lands on a unique flower 
   assert.equal(opening[0].text,'I love you');
   const translations = rose.constructor.translations.map(([,text]) => text);
   assert.ok(opening.every(label => translations.includes(label.text)));
-  assert.equal(new Set(opening.map(label => label.text)).size,16);
+  assert.ok(opening.length > 0);
+  assert.ok(rose.flights.every(flight => !('slot' in flight)));
   const points = rose.flights.map(flight => flight.point);
   assert.equal(new Set(points).size, points.length);
   assert.ok(points.every((p,i) => !i || p.arrival >= points[i-1].arrival));

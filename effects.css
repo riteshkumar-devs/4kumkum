@@ -1,0 +1,18 @@
+.celebration-fireworks,.celebration-sparkles { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
+.celebration-fireworks { z-index:210; }
+.celebration-sparkles { z-index:215; }
+.celebration-aura { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; contain:layout style paint; }
+.celebration-aura:before { content:''; position:absolute; inset:-12%; will-change:transform,opacity;
+  background:radial-gradient(ellipse at 25% 30%,#c93b6326,transparent 50%),radial-gradient(ellipse at 80% 70%,#bd915d18,transparent 45%);
+  animation:celebration-glow 9s ease-in-out infinite alternate; }
+.celebration-aura span { position:absolute; color:#f0c995; font-size:12px; opacity:.25; animation:celebration-twinkle 4s ease-in-out infinite; will-change:transform,opacity; }
+.shell { position:relative; z-index:1; }
+main { animation:chapter-arrive .65s ease both; }
+@keyframes chapter-arrive { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+@keyframes celebration-glow { to { transform:translate3d(3%,2%,0); opacity:.5; } }
+@keyframes celebration-twinkle { 50% { opacity:.65; transform:scale(1.25) rotate(15deg); } }
+.story-item,.birthday-wishes>div { transition:box-shadow .3s, border-color .3s; }
+.story-item:hover,.birthday-wishes>div:hover { box-shadow:0 0 28px #ec769528; border-color:#e8a8be77; }
+.effects-hidden *,.effects-hidden *:before,.effects-hidden *:after { animation-play-state:paused!important; }
+@media(max-width:600px) { .celebration-aura:before { animation:none; opacity:.75; } }
+@media(prefers-reduced-motion:reduce) { .celebration-aura { display:none; } main { animation:none; } }

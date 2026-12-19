@@ -52,7 +52,7 @@
     });
   }
   prepareImages();
-  document.querySelectorAll('dialog').forEach(dialog => {
+  document.querySelectorAll('dialog.modal').forEach(dialog => {
     dialog.querySelector('.close-dialog').addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', e => {
       const box = dialog.getBoundingClientRect();
@@ -101,6 +101,7 @@
           : 'DRAG TO MOVE · SCROLL OR PINCH TO ZOOM';
       };
       rose.onStateChange = sync; sync();
+      rose.onGenerationEnd = () => window.BirthdayEffects?.burst();
       pause.addEventListener('click', () => rose.toggle());
       const replay = () => { startIntro(); };
       document.getElementById('replay-rose').addEventListener('click', replay);
@@ -181,15 +182,8 @@
       const greeting = document.getElementById('welcome');
       if (greeting?.open) {
         rose.paused = true;
-        const skip = greeting.querySelector('button');
-        skip.disabled = false;
-        skip.textContent = 'See your rose →';
-        skip.onclick = () => greeting.close();
-        const timer = setTimeout(() => greeting.close(),
-          Math.max(0, 5200 - (performance.now() - Number(greeting.dataset.started))));
         greeting.addEventListener('close', () => {
-          clearTimeout(timer);
-          startIntro();
+          requestAnimationFrame(() => startIntro());
         }, {once:true});
       } else startIntro();
     } else {
@@ -205,18 +199,25 @@
     });
   }
   function celebrate() {
+    window.BirthdayEffects?.burst();
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     document.querySelector('.birthday-confetti')?.remove();
     const layer = document.createElement('div');
     layer.className = 'confetti birthday-confetti'; layer.setAttribute('aria-hidden','true');
     const colors = ['#e9a0b5','#efd3a2','#91b59b','#fff0e6'];
-    for (let i = 0; i < 65; i++) {
+    const count = innerWidth < 600 ? 32 : 65;
+    for (let i = 0; i < count; i++) {
       const bit = document.createElement('i');
       bit.style.cssText = `--x:${Math.random()*100}%;--c:${colors[i%4]};--d:${3+Math.random()*2}s;--delay:${Math.random()*.65}s;--drift:${Math.random()*260-130}px`;
       layer.appendChild(bit);
     }
     document.body.appendChild(layer);
     setTimeout(() => layer.remove(),5700);
+  }
+  if (page !== 'rose') {
+    document.addEventListener('pointerdown', e => {
+      if (e.isPrimary && e.button === 0) window.BirthdayEffects?.sparkle(e.clientX, e.clientY);
+    }, {passive: true});
   }
   if (page === 'birthday') {
     const grid = document.querySelector('.birthday-grid');
@@ -243,7 +244,8 @@
     const hearts = document.createElement('div');
     hearts.className = 'birthday-hearts';
     hearts.setAttribute('aria-hidden','true');
-    for (let i = 0; i < 12; i++) {
+    const heartCount = innerWidth < 600 ? 7 : 12;
+    for (let i = 0; i < heartCount; i++) {
       const item = document.createElement('span');
       item.innerHTML = icon('heart');
       item.style.cssText = (i%2 ? 'right:' : 'left:') + (1+i*7%9) + '%;animation-delay:-' + i*2.3 + 's;animation-duration:' + (11+i%5) + 's';
@@ -264,8 +266,10 @@
   if (page === 'wish') {
     let blown = false;
     const button = document.getElementById('blow-candles');
+    document.getElementById('cake-scene').addEventListener('click', () => button.click());
     button.addEventListener('click', () => {
       blown = !blown;
+      if (blown) window.BirthdayEffects?.burst();
       document.getElementById('cake').classList.toggle('blown', blown);
       document.getElementById('cake-scene').setAttribute('aria-label', `A pink birthday cake with three ${blown ? 'unlit' : 'lit'} candles`);
       document.getElementById('wish-status').textContent = blown ? `May your wish find its way to you, ${config.name}.` : 'One more wish? There’s always room.';
@@ -274,7 +278,8 @@
       if (blown && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const confetti = document.createElement('div'); confetti.className = 'confetti'; confetti.setAttribute('aria-hidden','true');
         const colors = ['#e9a0b5','#d7bd97','#8ba992','#f2dfd4'];
-        for (let i = 0; i < 75; i++) {
+        const count = innerWidth < 600 ? 36 : 75;
+        for (let i = 0; i < count; i++) {
           const bit = document.createElement('i');
           bit.style.cssText = `--x:${Math.random()*100}%;--c:${colors[i%4]};--d:${2.7+Math.random()*2}s;--delay:${Math.random()*.6}s;--drift:${Math.random()*220-110}px`;
           confetti.appendChild(bit);
@@ -343,6 +348,7 @@
     renderMemories();
     new ResizeObserver(() => arrange()).observe(grid);
     function openCard(card) {
+      if (Number(card.dataset.position) === 19) window.BirthdayEffects?.burst();
       lastTap = null;
       showMemory(Number(card.dataset.position));
       dialog.showModal();
@@ -350,9 +356,10 @@
     grid.addEventListener('pointerdown', e => {
       const card = e.target.closest('.memory-card');
       if (!card || e.button !== 0 || !e.isPrimary) return;
+      const wasFront = front === 0 ? card === grid.lastElementChild : Number(card.style.zIndex) === front;
       card.style.zIndex = ++front;
       drag = {card,id:e.pointerId,x:e.clientX,y:e.clientY,left:card.offsetLeft,top:card.offsetTop,
-        handle:!!e.target.closest('.paper-grip'), moved:false};
+        handle:!!e.target.closest('.paper-grip'), moved:false, wasFront};
       card.setPointerCapture(e.pointerId);
     });
     grid.addEventListener('pointermove', e => {
@@ -368,11 +375,11 @@
     });
     function endDrag(e) {
       if (!drag || drag.id !== e.pointerId) return;
-      const {card,moved} = drag;
+      const {card,moved,wasFront,handle} = drag;
       drag = null;
       card.classList.remove('moving');
       if (moved || e.type !== 'pointerup') { lastTap = null; return; }
-      if (lastTap?.card === card && e.timeStamp-lastTap.time < 430) openCard(card);
+      if ((!handle && wasFront) || (lastTap?.card === card && e.timeStamp-lastTap.time < 430)) openCard(card);
       else lastTap = {card,time:e.timeStamp};
     }
     for (const event of ['pointerup','pointercancel','lostpointercapture']) grid.addEventListener(event,endDrag);

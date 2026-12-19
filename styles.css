@@ -866,6 +866,26 @@ small {
   transform:translateY(-15px) scale(.1);
   transition:all .6s;
 }
+.candle:after {
+  content:'';
+  position:absolute;
+  left:4px;
+  top:-16px;
+  width:6px;
+  height:14px;
+  border-radius:50%;
+  background:radial-gradient(circle,#fff5eb88,transparent 70%);
+  opacity:0;
+  pointer-events:none;
+}
+.blown .candle:after {
+  animation:candle-smoke 1.9s ease-out forwards;
+}
+@keyframes candle-smoke {
+  0% { opacity:.65; transform:translateY(0) scale(.7); }
+  100% { opacity:0; transform:translateY(-36px) translateX(6px) scale(2.1); }
+}
+.cake-scene { cursor:pointer; }
 
 .wish-status {
   text-align:center;
@@ -903,6 +923,7 @@ small {
   inset:0;
   pointer-events:none;
   overflow:hidden;
+  contain:layout style paint;
   z-index:50;
 }
 
@@ -1795,10 +1816,13 @@ body.intro-playing .shell {
 }
 .love-note small { font:11px sans-serif; color:#efc694; }
 .love-note svg { width:17px; color:#ff91b2; fill:currentColor; }
-.birthday-hearts { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:2; }
-.birthday-hearts span { position:absolute; bottom:-40px; color:#ff89aa; animation:rise-heart linear infinite; }
+.birthday-hearts { position:fixed; inset:0; pointer-events:none; overflow:hidden; contain:layout style paint; z-index:2; }
+.birthday-hearts span { position:absolute; bottom:-40px; color:#ff89aa; animation:rise-heart linear infinite; will-change:transform,opacity; }
 .birthday-hearts span:nth-child(3n) { color:#ffd28d; }
-.birthday-hearts svg { width:17px; fill:currentColor; filter:drop-shadow(0 0 7px currentColor); }
+.birthday-hearts svg { width:17px; fill:currentColor; }
+@media(min-width:601px) and (pointer:fine) {
+  .birthday-hearts svg { filter:drop-shadow(0 0 7px currentColor); }
+}
 @keyframes rise-heart {
   0% { transform:translateY(0); opacity:0; }
   20%,75% { opacity:.38; }
@@ -1840,3 +1864,8 @@ body.intro-playing .shell {
 #welcome button { color:#efc694; min-height:44px; }
 @keyframes welcome-pulse { to { transform:scale(1.14); opacity:.7; } }
 @media(prefers-reduced-motion:reduce) { #welcome * { animation:none!important; } }
+
+@media(max-width:760px),(pointer:coarse) {
+  .modal::backdrop, .intro-stage .intro-skip { backdrop-filter:none; }
+  .intro-stage .intro-skip { background:#24141ce8; }
+}
