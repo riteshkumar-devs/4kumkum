@@ -5,10 +5,10 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const colors = ['#ffd393', '#ff78ad', '#b7a3ff', '#a4e9e4', '#fff3cd'];
 
-  function burst({ target = document.body, manual = false } = {}) {
+  function burst({ target = document.body, manual = false, sound = true } = {}) {
     if (reduced.matches && !manual) return;
     if (!manual) active?.stop();
-    if (!manual) window.BirthdaySound?.fireworks();
+    if (!manual && sound) window.BirthdaySound?.fireworks();
     const canvas = document.createElement('canvas');
     canvas.className = 'celebration-fireworks';
     canvas.setAttribute('aria-hidden', 'true');
@@ -162,7 +162,7 @@
     function stop() {
       if (stopped) return;
       stopped = true;
-      if (!manual) window.BirthdaySound?.stopFireworks();
+      if (!manual && sound) window.BirthdaySound?.stopFireworks();
       cancelAnimationFrame(frame);
       frame = 0;
       canvas.remove();

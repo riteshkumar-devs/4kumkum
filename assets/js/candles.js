@@ -6,7 +6,7 @@ window.setupBirthdayCandles = function (name, celebrate) {
   const mic = document.getElementById('wish-mic');
   const tap = document.getElementById('blow-candles');
   const AudioEngine = window.AudioContext || window.webkitAudioContext;
-  let remaining, blowsLeft, stream, inputContext, soundContext, frame, request = 0;
+  let remaining, puffs, stream, inputContext, frame, request = 0;
 
   candles.forEach((candle, i) => {
     const row = Math.floor(i / 7);
@@ -16,10 +16,10 @@ window.setupBirthdayCandles = function (name, celebrate) {
 
   function reset() {
     remaining = candles.slice();
-    blowsLeft = 3;
+    puffs = 0;
     for (const candle of candles) candle.classList.remove('out');
     scene.setAttribute('aria-label', 'A pink birthday cake with 21 lit candles');
-    status.textContent = 'Three separate puffs will blow out all 21 candles.';
+    status.textContent = 'Blow toward the microphone two or three times. A stronger puff puts out more candles.';
     tap.textContent = 'Tap to blow';
     mic.hidden = false;
   }
@@ -35,39 +35,11 @@ window.setupBirthdayCandles = function (name, celebrate) {
     mic.textContent = 'Enable microphone';
   }
 
-  function prepareSound() {
-    if (!AudioEngine) return;
-    soundContext ||= new AudioEngine();
-    if (soundContext.state === 'suspended') soundContext.resume().catch(() => {});
-  }
-
-  function puffSound(strength) {
-    if (!soundContext || document.querySelector('.birthday-sound-toggle')?.getAttribute('aria-pressed') !== 'true') return;
-    const ctx = soundContext;
-    const duration = .12 + strength * .16;
-    const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
-    const samples = buffer.getChannelData(0);
-    let smooth = 0;
-    for (let i = 0; i < samples.length; i++) {
-      smooth += (.12 + strength * .12) * (Math.random() * 2 - 1 - smooth);
-      samples[i] = smooth * (.1 + strength * .2) * Math.sin(Math.PI * i / samples.length) ** 2;
-    }
-    const sound = ctx.createBufferSource();
-    sound.buffer = buffer;
-    sound.connect(ctx.destination);
-    sound.onended = () => sound.disconnect();
-    sound.start();
-  }
-
   function blow(strength) {
     if (!remaining.length) return;
-    blowsLeft--;
-    puffSound(strength);
-    if (blowsLeft > 0) {
-      status.textContent = blowsLeft === 2 ? 'First puff! Two more to go.' : 'Second puff! One more to go.';
-      return;
-    }
-    const count = remaining.length;
+    puffs++;
+    const group = Math.round(4 + 10 * strength);
+    const count = puffs === 3 ? remaining.length : Math.min(group, remaining.length);
     for (let i = 0; i < count; i++) {
       const [candle] = remaining.splice(Math.floor(Math.random() * remaining.length), 1);
       candle.style.setProperty('--delay', (i / count * (.35 - strength * .23)) + 's');
@@ -75,6 +47,10 @@ window.setupBirthdayCandles = function (name, celebrate) {
       candle.classList.add('out');
     }
     scene.setAttribute('aria-label', 'A pink birthday cake with ' + remaining.length + ' candles lit');
+    if (remaining.length) {
+      status.textContent = remaining.length + ' candles still glowing. Take another breath.';
+      return;
+    }
     stopMic();
     mic.hidden = true;
     tap.textContent = 'Make another wish';
@@ -112,7 +88,6 @@ window.setupBirthdayCandles = function (name, celebrate) {
         await inputContext.resume();
       }
       if (request !== token) return;
-      prepareSound();
       const analyser = inputContext.createAnalyser();
       analyser.fftSize = 1024;
       analyser.smoothingTimeConstant = 0;
@@ -188,15 +163,12 @@ window.setupBirthdayCandles = function (name, celebrate) {
   tap.addEventListener('click', () => {
     if (!remaining.length) return reset();
     if (inputContext) stopMic();
-    prepareSound();
     blow(.6);
   });
   function leave() {
     const listening = !!inputContext;
     stopMic();
     if (listening) status.textContent = 'Microphone paused. Enable it again or tap to blow.';
-    soundContext?.close().catch(() => {});
-    soundContext = null;
   }
   window.addEventListener('pagehide', leave);
   document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); });

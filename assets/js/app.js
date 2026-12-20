@@ -324,7 +324,7 @@
     });
   }
   function celebrate() {
-    window.BirthdayEffects?.burst();
+    window.BirthdayEffects?.burst({ sound: page !== 'wish' });
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     document.querySelector('.birthday-confetti')?.remove();
     const layer = document.createElement('div');

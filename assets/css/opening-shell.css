@@ -9,6 +9,11 @@
   height: 100%;
   border: 0;
 }
+/* The focus indicator belongs to the actionable control inside the full-screen intro. */
+#welcome:focus,
+#welcome > iframe:focus {
+  outline: none;
+}
 #opening-skip {
   position: absolute;
   right: max(18px, env(safe-area-inset-right));

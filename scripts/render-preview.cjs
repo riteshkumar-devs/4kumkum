@@ -157,8 +157,25 @@ let chrome, ws;
           frameFits: frame.left === 0 && frame.top === 0 && frame.width === innerWidth && frame.height === innerHeight};
       })()`);
       if (!intro.frameFits || Math.abs(intro.dx) > 1 || Math.abs(intro.dy) > 2) throw Error(JSON.stringify(intro));
+      if (width === 390) {
+        for (const state of ['before-sound', 'after-sound']) {
+          const focus = await evaluate(`(() => {
+            const el = document.activeElement, css = getComputedStyle(el);
+            return { target: el.tagName, outline: css.outline };
+          })()`);
+          console.log(state, focus);
+          if (focus.target === 'DIALOG' || focus.target === 'IFRAME') throw Error('Viewport received focus');
+          const png = await call('Page.captureScreenshot', { format: 'png' });
+          fs.writeFileSync(path.join(out, state + '.png'), Buffer.from(png.data, 'base64'));
+          if (state === 'before-sound') {
+            const point = await evaluate("(()=>{const r=document.querySelector('.birthday-sound-toggle').getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}})()");
+            await call('Input.dispatchMouseEvent', { type: 'mousePressed', ...point, button: 'left', clickCount: 1 });
+            await call('Input.dispatchMouseEvent', { type: 'mouseReleased', ...point, button: 'left', clickCount: 1 });
+          }
+        }
+      }
       await evaluate("document.querySelector('#opening-skip').click()");
-      await delay(400);
+      for (let i = 0; i < 100 && !(await evaluate("!!document.querySelector('.intro-stage .rose-controls')")); i++) await delay(100);
       const bar = await evaluate(`(() => {
         const bar = document.querySelector('.intro-stage .rose-controls');
         const rect = bar.getBoundingClientRect();
@@ -207,24 +224,37 @@ let chrome, ws;
       level.gain.value = 0;
       await wait(900);
       if (!document.getElementById('wish-status').textContent.includes('pause between')) throw Error('Continuous noise counted');
-      for (let i = 0; i < 3; i++) {
-        level.gain.value = .25;
+      async function puff(amplitude) {
+        level.gain.value = amplitude;
         await wait(650);
         level.gain.value = 0;
         await wait(750);
+      }
+      for (let i = 0; i < 2; i++) {
+        await puff(.25);
         counts.push(lit());
       }
-      if (counts.join() !== '21,21,21,0') throw Error('Unexpected candle counts: ' + counts);
+      if (!(counts[1] > 0 && counts[1] < 21 && counts[2] === 0)) throw Error('Strong puff counts: ' + counts);
       if (testStream.getTracks()[0].readyState !== 'ended') throw Error('Mic still open');
       tap.click();
       if (lit() !== 21) throw Error('Replay failed');
+      mic.click();
+      for (let i = 0; i < 100 && !document.getElementById('wish-status').textContent.includes('pause between'); i++) await wait(100);
+      await wait(650);
+      const gentle = [lit()];
+      for (let i = 0; i < 3; i++) {
+        await puff(.05);
+        gentle.push(lit());
+      }
+      if (!(gentle[1] > counts[1] && gentle[1] < 21 && gentle[2] > 0 && gentle[2] < gentle[1] && gentle[3] === 0)) throw Error('Gentle puff counts: ' + gentle);
+      tap.click();
       navigator.mediaDevices.getUserMedia = async () => {throw Error('denied')};
       mic.click(); await wait(200);
       for (let i = 0; i < 3; i++) {
         tap.click();
-        if (lit() !== (i < 2 ? 21 : 0)) throw Error('Tap fallback failed');
+        if (lit() !== [11, 1, 0][i]) throw Error('Tap fallback failed');
       }
-      return counts;
+      return {strong: counts, gentle};
     })()`);
     console.log('Lit candles after simulated puffs', result);
     if (errors.length) throw Error(JSON.stringify(errors));

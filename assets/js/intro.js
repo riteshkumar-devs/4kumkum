@@ -18,6 +18,7 @@
   dialog.replaceChildren(frame, skip);
   dialog.setAttribute('aria-label', 'Birthday introduction');
   dialog.removeAttribute('aria-labelledby');
+  skip.focus({ preventScroll: true });
   window.birthdayIntro = { frame };
   const finish = () => {
     if (dialog.open) dialog.close();
