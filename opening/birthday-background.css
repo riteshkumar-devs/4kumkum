@@ -132,10 +132,14 @@ body:after {
   text-shadow: 0 0 45px #ff718488;
 }
 .container .nine {
+  z-index: 3;
   top: 25vh;
   visibility: hidden;
   padding: 0 18px;
   box-sizing: border-box;
+}
+.container > div:not(.nine) {
+  pointer-events: none;
 }
 .nine h2 {
   font-size: clamp(38px, 7vw, 76px);

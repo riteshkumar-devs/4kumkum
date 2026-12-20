@@ -171,6 +171,24 @@ let chrome, ws;
     }
     if (errors.length) throw Error(JSON.stringify(errors));
   } else if (mode === 'candles') {
+    await call('Page.addScriptToEvaluateOnNewDocument', { source: `
+      navigator.mediaDevices.getUserMedia = async () => {
+        window.micRequests = (window.micRequests || 0) + 1;
+        const ctx = new AudioContext();
+        const source = ctx.createBufferSource();
+        source.buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        const noise = source.buffer.getChannelData(0);
+        for (let i = 0; i < noise.length; i++) noise[i] = Math.random() * 2 - 1;
+        source.loop = true;
+        window.level = ctx.createGain();
+        level.gain.value = 0;
+        const dest = ctx.createMediaStreamDestination();
+        source.connect(level).connect(dest);
+        source.start();
+        await ctx.resume();
+        return window.testStream = dest.stream;
+      };
+    ` });
     await call('Page.navigate', { url: base + '/second.html' });
     for (let i = 0; i < 100 && !(await evaluate("!!document.querySelector('#wish-mic')")); i++) {
       await delay(100);
@@ -180,33 +198,32 @@ let chrome, ws;
       const lit = () => document.querySelectorAll('.candle:not(.out)').length;
       const mic = document.querySelector('#wish-mic'), tap = document.querySelector('#blow-candles');
       if (lit() !== 21) throw Error('Missing candles');
-      const ctx = new AudioContext(), source = ctx.createOscillator();
-      const level = ctx.createGain(), dest = ctx.createMediaStreamDestination();
-      level.gain.value = 0;
-      source.connect(level).connect(dest);
-      source.start(); await ctx.resume();
-      navigator.mediaDevices.getUserMedia = async () => dest.stream;
-      mic.click();
       for (let i = 0; i < 100 && !document.getElementById('wish-status').textContent.includes('pause between'); i++) await wait(100);
+      if (window.micRequests !== 1) throw Error('Missing microphone request on entry');
+      await wait(650);
       const counts = [lit()];
-      for (let i = 0; i < 5 && lit(); i++) {
+      level.gain.value = .3;
+      await wait(2800);
+      level.gain.value = 0;
+      await wait(900);
+      if (!document.getElementById('wish-status').textContent.includes('pause between')) throw Error('Continuous noise counted');
+      for (let i = 0; i < 3; i++) {
         level.gain.value = .25;
-        for (let j = 0; j < 40 && lit() === counts.at(-1); j++) await wait(100);
-        counts.push(lit());
-        await wait(450);
-        if (lit() !== counts.at(-1)) throw Error('Single breath counted twice');
+        await wait(650);
         level.gain.value = 0;
-        await wait(850);
+        await wait(750);
+        counts.push(lit());
       }
-      if (lit() || counts.length < 3 || counts.some((n,i) => i && n >= counts[i-1])) throw Error('Invalid groups: ' + counts);
-      if (dest.stream.getTracks()[0].readyState !== 'ended') throw Error('Mic still open');
+      if (counts.join() !== '21,21,21,0') throw Error('Unexpected candle counts: ' + counts);
+      if (testStream.getTracks()[0].readyState !== 'ended') throw Error('Mic still open');
       tap.click();
       if (lit() !== 21) throw Error('Replay failed');
       navigator.mediaDevices.getUserMedia = async () => {throw Error('denied')};
-      mic.click(); await wait(100);
-      for (let i = 0; i < 5 && lit(); i++) tap.click();
-      if (lit()) throw Error('Tap fallback failed');
-      await ctx.close();
+      mic.click(); await wait(200);
+      for (let i = 0; i < 3; i++) {
+        tap.click();
+        if (lit() !== (i < 2 ? 21 : 0)) throw Error('Tap fallback failed');
+      }
       return counts;
     })()`);
     console.log('Lit candles after simulated puffs', result);

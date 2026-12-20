@@ -16,10 +16,10 @@ window.setupBirthdayCandles = function (name, celebrate) {
 
   function reset() {
     remaining = candles.slice();
-    blowsLeft = 2 + Math.floor(Math.random() * 4);
+    blowsLeft = 3;
     for (const candle of candles) candle.classList.remove('out');
     scene.setAttribute('aria-label', 'A pink birthday cake with 21 lit candles');
-    status.textContent = '21 candles lit. Enable the microphone or tap to blow.';
+    status.textContent = 'Three separate puffs will blow out all 21 candles.';
     tap.textContent = 'Tap to blow';
     mic.hidden = false;
   }
@@ -61,11 +61,13 @@ window.setupBirthdayCandles = function (name, celebrate) {
 
   function blow(strength) {
     if (!remaining.length) return;
-    // Reserve at least one flame for each remaining puff.
-    const count = blowsLeft === 1 ? remaining.length : Math.min(remaining.length - blowsLeft + 1,
-      Math.max(1, Math.round(remaining.length / blowsLeft * (.7 + strength * .65))));
     blowsLeft--;
     puffSound(strength);
+    if (blowsLeft > 0) {
+      status.textContent = blowsLeft === 2 ? 'First puff! Two more to go.' : 'Second puff! One more to go.';
+      return;
+    }
+    const count = remaining.length;
     for (let i = 0; i < count; i++) {
       const [candle] = remaining.splice(Math.floor(Math.random() * remaining.length), 1);
       candle.style.setProperty('--delay', (i / count * (.35 - strength * .23)) + 's');
@@ -73,18 +75,18 @@ window.setupBirthdayCandles = function (name, celebrate) {
       candle.classList.add('out');
     }
     scene.setAttribute('aria-label', 'A pink birthday cake with ' + remaining.length + ' candles lit');
-    if (remaining.length) {
-      status.textContent = remaining.length + ' still glowing. Take another breath.';
-    } else {
-      stopMic();
-      mic.hidden = true;
-      tap.textContent = 'Make another wish';
-      status.textContent = 'May your wish find its way to you, ' + name + '.';
-      celebrate();
-    }
+    stopMic();
+    mic.hidden = true;
+    tap.textContent = 'Make another wish';
+    status.textContent = 'May your wish find its way to you, ' + name + '.';
+    celebrate();
   }
 
   async function listen() {
+    if (stream && inputContext?.state === 'suspended') {
+      inputContext.resume().catch(() => { stopMic(); status.textContent = 'Microphone paused. Tap to try again.'; });
+      return;
+    }
     if (inputContext) {
       stopMic();
       status.textContent = 'Microphone off. You can still tap to blow.';
@@ -96,10 +98,7 @@ window.setupBirthdayCandles = function (name, celebrate) {
     }
     const token = ++request;
     try {
-      prepareSound();
       inputContext = new AudioEngine();
-      const ready = inputContext.resume();
-      ready.catch(() => {});
       mic.textContent = 'Cancel microphone';
       status.textContent = 'Allow microphone access to blow out the candles.';
       const capture = await navigator.mediaDevices.getUserMedia({audio: {
@@ -107,14 +106,22 @@ window.setupBirthdayCandles = function (name, celebrate) {
       }});
       if (request !== token) { capture.getTracks().forEach(track => track.stop()); return; }
       stream = capture;
-      await ready;
+      if (inputContext.state === 'suspended') {
+        mic.textContent = 'Start listening';
+        status.textContent = 'Microphone allowed. Tap Start listening to begin.';
+        await inputContext.resume();
+      }
       if (request !== token) return;
+      prepareSound();
       const analyser = inputContext.createAnalyser();
       analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0;
       inputContext.createMediaStreamSource(stream).connect(analyser);
       const samples = new Float32Array(analyser.fftSize);
+      const spectrum = new Float32Array(analyser.frequencyBinCount);
       const started = performance.now();
-      let baseline = 0, calibrationFrames = 0, loudSince = null, quietSince = null, armed = true;
+      let baseline = 0, calibrationFrames = 0, loudSince = null, quietSince = null;
+      let armed = false, qualified = false, peak = 0;
       mic.textContent = 'Turn microphone off';
       status.textContent = 'Listening to the room for a moment…';
       function sample(now) {
@@ -136,12 +143,31 @@ window.setupBirthdayCandles = function (name, celebrate) {
           if (level > threshold) {
             quietSince = null;
             loudSince ??= now;
-            if (armed && now - loudSince >= 150) { armed = false; blow(strength); }
+            if (armed && now - loudSince >= 170) {
+              analyser.getFloatFrequencyData(spectrum);
+              let total = 0, strongest = 0;
+              for (const db of spectrum) {
+                const power = 10 ** (db / 10);
+                total += power;
+                strongest = Math.max(strongest, power);
+              }
+              // A puff spreads energy across frequencies. Reject a steady musical tone.
+              if (total > 0 && strongest < total * .28) {
+                qualified = true;
+                peak = Math.max(peak, strength);
+              }
+            }
+            if (now - loudSince > 2200) { armed = false; qualified = false; }
           } else {
-            loudSince = null;
             if (level < threshold * .75) {
               quietSince ??= now;
-              if (now - quietSince > 330) armed = true;
+              if (now - quietSince >= 330) {
+                if (armed && qualified) blow(peak);
+                armed = true;
+                qualified = false;
+                loudSince = null;
+                peak = 0;
+              }
             } else quietSince = null;
           }
         }
@@ -161,10 +187,10 @@ window.setupBirthdayCandles = function (name, celebrate) {
   mic.addEventListener('click', listen);
   tap.addEventListener('click', () => {
     if (!remaining.length) return reset();
+    if (inputContext) stopMic();
     prepareSound();
     blow(.6);
   });
-  scene.addEventListener('click', () => tap.click());
   function leave() {
     const listening = !!inputContext;
     stopMic();
@@ -175,4 +201,5 @@ window.setupBirthdayCandles = function (name, celebrate) {
   window.addEventListener('pagehide', leave);
   document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); });
   reset();
+  listen();
 };
