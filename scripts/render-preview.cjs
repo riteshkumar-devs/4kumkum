@@ -140,7 +140,78 @@ let chrome, ws;
               ? '/media/preview.html'
               : '/'),
   });
-  if (mode.startsWith('audio')) {
+  if (mode === 'mobile-layout') {
+    for (const width of [320, 390, 430]) {
+      await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 2, mobile: true });
+      await call('Page.navigate', { url: base + '/' });
+      for (let i = 0; i < 150; i++) {
+        if (await evaluate("!!document.querySelector('#welcome iframe')?.contentWindow.openingTimeline")) break;
+        await delay(100);
+      }
+      const intro = await evaluate(`(() => {
+        const iframe = document.querySelector('#welcome iframe'), win = iframe.contentWindow;
+        win.openingTimeline.seek(1.8).pause();
+        const box = win.document.querySelector('.container > .one').getBoundingClientRect();
+        const frame = iframe.getBoundingClientRect();
+        return {dx:box.x + box.width/2 - win.innerWidth/2, dy:box.y + box.height/2 - win.innerHeight/2,
+          frameFits: frame.left === 0 && frame.top === 0 && frame.width === innerWidth && frame.height === innerHeight};
+      })()`);
+      if (!intro.frameFits || Math.abs(intro.dx) > 1 || Math.abs(intro.dy) > 2) throw Error(JSON.stringify(intro));
+      await evaluate("document.querySelector('#opening-skip').click()");
+      await delay(400);
+      const bar = await evaluate(`(() => {
+        const bar = document.querySelector('.intro-stage .rose-controls');
+        const rect = bar.getBoundingClientRect();
+        bar.querySelector('.rose-more').click();
+        const accessible = [...bar.querySelectorAll('button')].every(b => b.getBoundingClientRect().width > 0);
+        return {width:rect.width, height:rect.height, accessible};
+      })()`);
+      console.log(width, intro, bar);
+      if (bar.height > 48 || bar.width > width || !bar.accessible) throw Error('Toolbar layout failed');
+    }
+    if (errors.length) throw Error(JSON.stringify(errors));
+  } else if (mode === 'candles') {
+    await call('Page.navigate', { url: base + '/second.html' });
+    for (let i = 0; i < 100 && !(await evaluate("!!document.querySelector('#wish-mic')")); i++) {
+      await delay(100);
+    }
+    const result = await evaluate(`(async () => {
+      const wait = ms => new Promise(done => setTimeout(done, ms));
+      const lit = () => document.querySelectorAll('.candle:not(.out)').length;
+      const mic = document.querySelector('#wish-mic'), tap = document.querySelector('#blow-candles');
+      if (lit() !== 21) throw Error('Missing candles');
+      const ctx = new AudioContext(), source = ctx.createOscillator();
+      const level = ctx.createGain(), dest = ctx.createMediaStreamDestination();
+      level.gain.value = 0;
+      source.connect(level).connect(dest);
+      source.start(); await ctx.resume();
+      navigator.mediaDevices.getUserMedia = async () => dest.stream;
+      mic.click();
+      for (let i = 0; i < 100 && !document.getElementById('wish-status').textContent.includes('pause between'); i++) await wait(100);
+      const counts = [lit()];
+      for (let i = 0; i < 5 && lit(); i++) {
+        level.gain.value = .25;
+        for (let j = 0; j < 40 && lit() === counts.at(-1); j++) await wait(100);
+        counts.push(lit());
+        await wait(450);
+        if (lit() !== counts.at(-1)) throw Error('Single breath counted twice');
+        level.gain.value = 0;
+        await wait(850);
+      }
+      if (lit() || counts.length < 3 || counts.some((n,i) => i && n >= counts[i-1])) throw Error('Invalid groups: ' + counts);
+      if (dest.stream.getTracks()[0].readyState !== 'ended') throw Error('Mic still open');
+      tap.click();
+      if (lit() !== 21) throw Error('Replay failed');
+      navigator.mediaDevices.getUserMedia = async () => {throw Error('denied')};
+      mic.click(); await wait(100);
+      for (let i = 0; i < 5 && lit(); i++) tap.click();
+      if (lit()) throw Error('Tap fallback failed');
+      await ctx.close();
+      return counts;
+    })()`);
+    console.log('Lit candles after simulated puffs', result);
+    if (errors.length) throw Error(JSON.stringify(errors));
+  } else if (mode.startsWith('audio')) {
     let soundContext;
     for (let i = 0; i < 150; i++) {
       if (mode === 'audio-file') {

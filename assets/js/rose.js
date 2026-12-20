@@ -348,12 +348,16 @@
         const rows = this.surfaces[i].green ? 33 : 15;
         for (let row = 0; row < rows; ) {
           const step = row < rows - 3 ? 2 : 1;
-          for (let col = 0; col < cols; col++) {
+          const columnStep = step === 2 ? 2 : 1;
+          for (let col = 0; col < cols; col += columnStep) {
             const first = this.surfaces[i + col];
             const last = this.surfaces[i + col + (step - 1) * cols];
+            const right = columnStep - 1;
             this.smallSurfaces.push({
               ...first,
-              corners: [first.corners[0], last.corners[1], last.corners[2], first.corners[3]],
+              corners: [first.corners[0], last.corners[1],
+                this.surfaces[i + col + (step - 1) * cols + right].corners[2],
+                this.surfaces[i + col + right].corners[3]],
             });
           }
           row += step;
@@ -605,9 +609,10 @@
         tilt = this.pitch + this.hoverY * 0.22;
       const ct = Math.cos(tilt),
         st = Math.sin(tilt);
-      const project = (p) => {
+      const breathingScale = 1 + Math.sin(time * 0.7) * 0.012;
+      const project = (p, result = {}) => {
         // Very subtle petal breathing, disabled in close-ups for easy inspection.
-        const breathe = this.zoom <= 3 && !p.green ? 1 + Math.sin(time * 0.7) * 0.012 : 1;
+        const breathe = this.zoom <= 3 && !p.green ? breathingScale : 1;
         const px = p.x * breathe,
           pz = p.z * breathe;
         const x = px * c + pz * s,
@@ -615,13 +620,12 @@
         const y = p.y * ct - z * st,
           depth = p.y * st + z * ct;
         const perspective = 4.5 / (4.5 + depth);
-        return {
-          p,
-          depth,
-          perspective,
-          x: x * baseScale * perspective,
-          y: y * baseScale * perspective + offsetY,
-        };
+        result.p = p;
+        result.depth = depth;
+        result.perspective = perspective;
+        result.x = x * baseScale * perspective;
+        result.y = y * baseScale * perspective + offsetY;
+        return result;
       };
       if (this.reveal) {
         const focus = project(this.reveal.focus);
@@ -636,7 +640,7 @@
         // Interpolate only the leading row of each petal or leaf, so its edge
         // advances continuously between word arrivals instead of popping in tiles.
         for (const p of this.points) {
-          if (p.revealIndex < visibleCount) p.screen = project(p);
+          if (p.revealIndex < visibleCount) p.screen = project(p, p.projection ||= {});
           else if (p.previous) {
             const from = p.previous;
             const t = clamp((seconds - from.arrival) / (p.arrival - from.arrival));

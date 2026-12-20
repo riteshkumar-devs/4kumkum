@@ -118,3 +118,11 @@ main {
     animation: none;
   }
 }
+
+@media (max-width: 600px) {
+  .birthday-sound-toggle, #welcome .birthday-sound-toggle {
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+}

@@ -52,7 +52,7 @@
   const views = {
     rose: `<main id="main"><section class="hero"><div class="hero-copy"><div class="eyebrow">A birthday, a rose, a little wonder</div><h1>A little magic.<br>Just for you,<br class="desktop-break"> <em class="recipient">${name}.</em></h1><p>If every little wish could become a petal,<br>this is what I’d make for you. A rose made<br class="desktop-break"> of words, and a day made for you.</p><div class="button-row"><button class="button" id="open-surprise">Open your surprise ${icon('arrow')}</button><button class="text-button" id="watch-bloom">${icon('play')} Watch it bloom</button></div><div class="little-note">${icon('heart')} A little corner of the internet, just for you.</div><div class="dedication"><div class="avatar-stack" aria-hidden="true"><span>${escape(config.sender.charAt(0))}</span><span>${escape(config.name.charAt(0))}</span></div><p>For my favourite birthday girl.<br><strong>With love, your friend ${sender}</strong></p></div></div><div class="rose-wrap" id="rose-wrap"><div class="rose-topline"><span><i class="live-dot"></i>WORDS INTO SOMETHING BEAUTIFUL</span><span>01 / 04</span></div><canvas id="rose-canvas" role="img" tabindex="0" aria-label="A rotating pink rose formed from I love you in 16 languages. Drag horizontally or use left and right arrow keys to rotate it.">A pink rose made from words in 16 languages.</canvas><div class="rose-caption"><span>Every word, a little petal.</span><small><span id="word-count" style="font:inherit;color:inherit">Thousands of</span> phrases · 16 languages · one you</small></div><span class="orbit-tag">DRAG TO EXPLORE</span><div class="rose-controls">${iconButton('pause-rose', 'pause', 'Pause animation')}${iconButton('replay-rose', 'replay', 'Replay flower generation')}<span class="control-divider"></span>${iconButton('save-rose', 'download', 'Save rose as an image')}${iconButton('fullscreen-rose', 'expand', 'Enter full screen')}</div></div></section>${strip}</main><dialog class="modal" id="unlock-dialog" aria-labelledby="unlock-title">${closeButton}<div class="eyebrow">An invitation for one</div><h2 id="unlock-title">This one’s <em>for you.</em></h2><p>A tiny birthday ritual before the surprise.</p><form id="unlock-form"><label for="birthday-name">Enter your birthday password</label><input id="birthday-name" type="password" name="password" autocomplete="current-password" placeholder="Your secret password" maxlength="80" required aria-describedby="name-error"><div class="form-error" id="name-error" role="status"></div><button class="button" type="submit">Let’s celebrate ${icon('arrow')}</button></form></dialog>`,
     birthday: `<main id="main"><section class="birthday-grid"><div class="photo-composition"><div class="portrait-frame"><img class="portrait" src="${photo(3)}" alt="${name}, the birthday girl" fetchpriority="high"></div><span class="photo-star" aria-hidden="true">✧</span><span class="portrait-tag">The world is brighter with you.</span></div><div class="birthday-message"><div class="eyebrow">Chapter two · your special day</div><h1>Here’s to you,<br><em>birthday girl.</em></h1><p>To your kindness, your creativity, and all the little things that make you, you. May this next chapter be full of moments you’ll want to keep forever.</p><p>There’s a little something I wanted to tell you.</p><div class="button-row"><button class="button" id="read-letter">${icon('mail')} A letter for you</button><a class="text-button" href="second.html">Make a wish ${icon('arrow')}</a></div></div></section>${strip}</main><dialog class="modal" id="letter-dialog" aria-labelledby="letter-title">${closeButton}<div class="eyebrow">A note from the heart</div><h2 id="letter-title">Dear <em>${name},</em></h2>${config.letter.map((p) => `<p>${escape(p)}</p>`).join('')}<div class="signature"><small>Your friend,</small>${sender}</div><a class="button" href="second.html">Now, make a wish ${icon('arrow')}</a></dialog>`,
-    wish: `<main id="main"><div class="page-heading"><div class="eyebrow">Chapter three · a little birthday magic</div><h1>Close your eyes.<br><em>Make a wish.</em></h1><p>Something big. Something little. Something only you know.<br>When you’re ready, blow out your candles.</p></div><div class="cake-scene" role="img" aria-label="A pink birthday cake with three lit candles" id="cake-scene"><div class="cake" id="cake"><div class="cake-plate"></div><div class="cake-layer"></div><div class="cake-icing"></div><div class="candles">${'<div class="candle"><span class="flame"></span></div>'.repeat(3)}</div></div><span class="cake-spark" aria-hidden="true">✧</span><span class="cake-spark" aria-hidden="true">✦</span><span class="cake-spark" aria-hidden="true">✧</span></div><p class="wish-status" id="wish-status" role="status">The best is still to come.</p><div class="page-actions"><button class="button" id="blow-candles">${icon('star')} Blow out the candles</button><a class="text-button" href="third.html">Your little memory box ${icon('arrow')}</a></div>${strip}</main>`,
+    wish: `<main id="main"><div class="page-heading"><div class="eyebrow">Chapter three · a little birthday magic</div><h1>Close your eyes.<br><em>Make a wish.</em></h1><p>Something big. Something little. Something only you know.<br>When you’re ready, blow out your candles.</p></div><div class="cake-scene" role="img" aria-label="A pink birthday cake with 21 lit candles" id="cake-scene"><div class="cake" id="cake"><div class="cake-plate"></div><div class="cake-layer"></div><div class="cake-icing"></div><div class="candles">${'<div class="candle"><span class="flame"></span></div>'.repeat(21)}</div></div><span class="cake-spark" aria-hidden="true">✧</span><span class="cake-spark" aria-hidden="true">✦</span><span class="cake-spark" aria-hidden="true">✧</span></div><p class="wish-status" id="wish-status" role="status">Enable the microphone, then blow toward it in short puffs.</p><div class="page-actions"><button class="button" id="wish-mic">Enable microphone</button><button class="text-button" id="blow-candles">Tap to blow</button><a class="text-button" href="third.html">Your little memory box ${icon('arrow')}</a></div>${strip}</main>`,
     memories: `<main id="main"><div class="page-heading"><div class="eyebrow">The final chapter · keep these close</div><h1>Little moments.<br><em>Lovely you.</em></h1><p>A few photos, a few words, and so many reasons to celebrate you.</p></div><div class="memory-toolbar"><span>${config.photos.length} little reminders of how special you are</span><button class="text-button" id="shuffle-memories">${icon('replay')} Shuffle memories</button></div><section class="memory-grid" id="memory-grid" aria-label="Birthday photo scrapbook"></section><div class="page-actions"><a class="button secondary" href="index.html">${icon('replay')} A little magic, all over again</a></div></main><dialog class="modal" id="memory-dialog" aria-labelledby="memory-title">${closeButton}<h2 class="sr-only" id="memory-title">A memory for ${name}</h2><img class="memory-dialog-photo" id="memory-dialog-photo" alt=""><p id="memory-dialog-note"></p><div class="memory-dialog-controls">${iconButton('previous-memory', 'back', 'Previous memory')}<span id="memory-position" aria-live="polite"></span>${iconButton('next-memory', 'arrow', 'Next memory')}</div></dialog>`,
   };
   document.getElementById('app').innerHTML =
@@ -138,6 +138,19 @@
       const zoomIn = document.getElementById('zoom-in-rose');
       const zoomOut = document.getElementById('zoom-out-rose');
       const zoomReset = document.getElementById('reset-zoom-rose');
+      const toolbar = document.querySelector('.rose-controls');
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'rose-more icon-button';
+      more.textContent = '•••';
+      more.setAttribute('aria-label', 'More rose controls');
+      more.setAttribute('aria-expanded', 'false');
+      toolbar.appendChild(more);
+      more.addEventListener('click', () => {
+        const expanded = toolbar.classList.toggle('expanded');
+        more.setAttribute('aria-expanded', String(expanded));
+        more.setAttribute('aria-label', expanded ? 'Fewer rose controls' : 'More rose controls');
+      });
       canvas.setAttribute(
         'aria-label',
         'A rotating pink rose formed from I love you in 16 languages. Drag to move the flower in any direction. Tap the 360 degree button, then drag in any direction to rotate. On a PC, Shift and drag also rotates. Pinch, use plus and minus, or scroll the mouse wheel to zoom. Arrow keys move the view; Shift with left or right rotates it. Press 0 to reset, or Escape to continue to the birthday surprise.',
@@ -413,42 +426,7 @@
     celebrate();
     window.BirthdaySound?.birthday();
   }
-  if (page === 'wish') {
-    let blown = false;
-    const button = document.getElementById('blow-candles');
-    document.getElementById('cake-scene').addEventListener('click', () => button.click());
-    button.addEventListener('click', () => {
-      blown = !blown;
-      if (blown) window.BirthdayEffects?.burst();
-      document.getElementById('cake').classList.toggle('blown', blown);
-      document
-        .getElementById('cake-scene')
-        .setAttribute(
-          'aria-label',
-          `A pink birthday cake with three ${blown ? 'unlit' : 'lit'} candles`,
-        );
-      document.getElementById('wish-status').textContent = blown
-        ? `May your wish find its way to you, ${config.name}.`
-        : 'One more wish? There’s always room.';
-      button.innerHTML =
-        icon(blown ? 'replay' : 'star') + (blown ? ' Make another wish' : ' Blow out the candles');
-      document.querySelector('.confetti')?.remove();
-      if (blown && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const confetti = document.createElement('div');
-        confetti.className = 'confetti';
-        confetti.setAttribute('aria-hidden', 'true');
-        const colors = ['#e9a0b5', '#d7bd97', '#8ba992', '#f2dfd4'];
-        const count = innerWidth < 600 ? 36 : 75;
-        for (let i = 0; i < count; i++) {
-          const bit = document.createElement('i');
-          bit.style.cssText = `--x:${Math.random() * 100}%;--c:${colors[i % 4]};--d:${2.7 + Math.random() * 2}s;--delay:${Math.random() * 0.6}s;--drift:${Math.random() * 220 - 110}px`;
-          confetti.appendChild(bit);
-        }
-        document.body.appendChild(confetti);
-        setTimeout(() => confetti.remove(), 5500);
-      }
-    });
-  }
+  if (page === 'wish') window.setupBirthdayCandles(config.name, celebrate);
   if (page === 'memories') {
     const grid = document.getElementById('memory-grid'),
       dialog = document.getElementById('memory-dialog');
