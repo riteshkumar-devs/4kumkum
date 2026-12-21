@@ -3,7 +3,7 @@ window.BIRTHDAY = {
   name: 'KUMKUM',
   password: 'Kumkum',
   sender: 'Ritesh',
-  date: '29 July',
+  date: '27 December',
   letter: [
     'Happy Birthday, KUMKUM! Today is your special day, and I just want to say how happy I am to have a friend like you.',
     'I wish you lots of happiness, good health, and success in everything you do. Keep creating your amazing videos and sharing that spark with the world. You’re doing really great!',
