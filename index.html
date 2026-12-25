@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#130e11" />
+    <script src="assets/js/release-gate.js"></script>
     <meta name="google-site-verification" content="8-WFj_2IJHgbrpkwex7hRqZDUW6hHDEqG-xCgy-enZM" />
     <meta
       name="description"
@@ -47,7 +48,7 @@
     </dialog>
     <script>
       const welcome = document.getElementById('welcome');
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && welcome.showModal) {
+      if (!document.getElementById('gh-release-gate-style') && !matchMedia('(prefers-reduced-motion: reduce)').matches && welcome.showModal) {
         welcome.showModal();
         window.addEventListener(
           'load',
