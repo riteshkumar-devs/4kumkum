@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://riteshkumar-devs.github.io/4kumkum/sitemap.xml

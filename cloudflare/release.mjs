@@ -10,11 +10,23 @@ export function routeRelease(request, assets, template, now = Date.now()) {
   });
   if (!['GET','HEAD'].includes(request.method)) return reply('', 'text/plain', 405, {Allow:'GET, HEAD'});
   if (url.pathname === '/release-status') return reply(JSON.stringify({open, remaining}), 'application/json', 200, {'X-Robots-Tag':'noindex'});
-  if (url.pathname === '/robots.txt') return reply('User-agent: *\nAllow: /\nSitemap: ' + url.origin + '/sitemap.xml\n', 'text/plain');
+  if (url.pathname === '/robots.txt') {
+    return reply(
+      'User-agent: *\nAllow: /\nSitemap: ' + url.origin + '/sitemap.xml\n',
+      'text/plain; charset=utf-8',
+      200,
+      { 'Cache-Control': 'public, max-age=300' },
+    );
+  }
   if (url.pathname === '/sitemap.xml') {
     const pages = open ? ['/', '/home', '/second', '/third'] : ['/'];
-    const locations = pages.map(path => '<url><loc>' + url.origin + path + '</loc></url>').join('');
-    return reply('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + locations + '</urlset>', 'application/xml');
+    const locations = pages.map(path => '  <url><loc>' + url.origin + path + '</loc></url>').join('\n');
+    const xml =
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      locations +
+      '\n</urlset>\n';
+    return reply(xml, 'application/xml; charset=utf-8', 200, { 'Cache-Control': 'public, max-age=300' });
   }
   if (open) return assets.fetch(request);
   if (url.pathname !== '/') {
