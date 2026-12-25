@@ -203,7 +203,7 @@ const animationTimeline = () => {
       },
       0.2,
     )
-    .from('.girl-dp', 0.8, { opacity: 0, scale: 0.8 }, '-=1.5')
+    .from('.reveal-heart', 0.8, { opacity: 0, scale: 0.8 }, '-=1.5')
     .from('.wish-hbd', 1, { opacity: 0, y: 20 }, '-=.5')
     .to('.six', 0.7, { opacity: 0, y: -12 }, '+=3')
     .fromTo('.count-three', 1, { autoAlpha: 0, scale: 0.85 }, { autoAlpha: 1, scale: 1 })

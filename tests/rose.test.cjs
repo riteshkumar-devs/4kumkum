@@ -14,6 +14,7 @@ function setup(reduced = false) {
   const ctx = new Proxy(
     {
       measureText: (text) => ({ width: text.length * 12 }),
+      createLinearGradient: () => ({ addColorStop() {} }),
       createRadialGradient: () => ({ addColorStop() {} }),
       drawImage() {
         draws++;
@@ -651,7 +652,7 @@ test('phone rendering limits settled phrases and frame rate without delaying com
   const before = state.draws;
   rose.resize();
   assert.equal(canvas.width, 585);
-  assert.equal(state.draws - before, Math.ceil(rose.count / 5));
+  assert.equal(state.draws - before, Math.ceil(rose.count / 5) + 1, 'Sampled phrases plus one cached dedication layer');
   assert.ok(rose.smallSurfaces.length < rose.surfaces.length * 0.61);
   rose.startGeneration();
   frame(1016);

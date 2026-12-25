@@ -7,7 +7,7 @@
   --muted: #ad969f;
   --pink: #e9a0b5;
   --line: #ffffff14;
-  --serif: 'Playfair Display', Georgia, serif;
+  --serif: 'Cormorant Garamond', Georgia, serif;
   --sans: 'DM Sans', Arial, sans-serif;
 }
 
@@ -2432,4 +2432,36 @@ body.intro-playing .shell {
   .button, .intro-stage .intro-skip { min-height: 40px; padding: 7px 14px; font-size: 12px; }
   .text-button { min-height: 40px; padding-block: 5px; }
   .page-actions { gap: 4px 12px; }
+}
+
+/* The candle glow follows the number of flames still lit. */
+.cake-scene::before {
+  content: '';
+  position: absolute;
+  inset: 12% 4% 4%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 48%, #ffc17c36, #e87e9812 42%, transparent 68%);
+  opacity: var(--candlelight, 1);
+  transition: opacity .55s ease-out;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #letter-dialog[open] .signature {
+    animation: signature-arrives .65s .18s ease-out both;
+  }
+  @keyframes signature-arrives {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cake-scene::before { transition: none; }
+}
+@media (max-width: 600px) {
+  .paper-note { font-size: clamp(15px, 4vw, 18px); line-height: 1.2; }
+  .paper-grip { flex-basis: 42px; }
+  .birthday-message p, .page-heading p { font-size: 15px; line-height: 1.55; }
+  .page-actions { padding-inline: 6px; row-gap: 8px; }
+  .page-heading { margin-block: 32px 16px; }
+  body[data-page='birthday'] .birthday-grid { min-height: auto; }
+  .site-footer { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
 }

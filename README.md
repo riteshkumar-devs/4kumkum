@@ -25,9 +25,15 @@ Open `index.html` to start the introduction, or choose **Skip to flower** to exp
 
 ## Personalize
 
+Use the [editing guide](EDIT-README.md) for copyable memory examples and the exact settings for the rose dedication, fonts, colors, candles, and intro messages.
+
 Edit `assets/js/config.js` to change the recipient, sender, birthday, letter, photos, and reveal password. The password accepts any capitalization and serves as a playful reveal. Photo URLs may point to a remote host or a local file such as `assets/images/memory-01.jpg`. The opening’s personal messages live in `opening/index.html`.
 
 The original intro timeline loads GSAP from a CDN. Remote photos and fonts also require a connection. The rose and both soundtracks are local assets.
+
+## Cloudflare Pages countdown
+
+Build with `node scripts/build-pages.mjs` and upload `cloudflare-dist` to Pages. Set **Fail closed** in the Pages runtime settings. See the [timed-release instructions](EDIT-README.md#publish-the-timed-release-on-cloudflare-pages).
 
 ## Development
 

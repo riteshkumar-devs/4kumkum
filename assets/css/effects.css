@@ -126,3 +126,64 @@ main {
     font-size: 11px;
   }
 }
+
+/* Foil lettering on the greeting and chapter titles. */
+.container h1.one, .wish-hbd, .nine h2,
+.hero-copy h1, .birthday-message h1, .page-heading h1, .birthday-banner > p {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.container h1 #name, .nine h2 span,
+.hero-copy h1 em, .birthday-message h1 em, .page-heading h1 em,
+.birthday-banner > p em, .offering-title em {
+  font-style: italic;
+  font-weight: 600;
+  color: #ffd6cb;
+}
+
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  :is(.container h1 #name, .nine h2 span, .hero-copy h1 em, .birthday-message h1 em,
+      .page-heading h1 em, .birthday-banner > p em, .offering-title em) {
+    color: transparent;
+    background-image: linear-gradient(108deg, #efaac4 10%, #ffdcbb 36%, #fff8eb 48%, #ffdcbb 57%, #f3b2ce 85%);
+    background-size: 200% 100%;
+    background-position: 80% center;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .container h1 #name, .nine[style*='visibility: visible'] h2 span,
+    .hero-copy h1 em, .birthday-message h1 em, .page-heading h1 em,
+    .birthday-banner > p em, .offering-title em {
+      animation: birthday-lettering 2.4s ease-out both;
+    }
+  }
+}
+@keyframes birthday-lettering {
+  from { background-position: 0% center; }
+  to { background-position: 80% center; }
+}
+@media (forced-colors: active) {
+  :is(.container h1 #name, .nine h2 span, .hero-copy h1 em, .birthday-message h1 em,
+      .page-heading h1 em, .birthday-banner > p em, .offering-title em) {
+    color: CanvasText;
+    background: none;
+  }
+}
+
+@media (max-width: 600px) {
+  body.intro-playing > .birthday-sound-toggle {
+    top: auto;
+    left: max(14px, env(safe-area-inset-left));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .intro-stage .intro-skip, .intro-stage .intro-skip:hover {
+    left: auto;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    transform: none;
+  }
+}

@@ -46,21 +46,17 @@
     ['memories', 'third.html', 'Memories'],
   ];
   const header = `<header class="site-header"><a class="brand" href="index.html" aria-label="A little celebration, home"><span class="brand-mark">${escape(config.name.charAt(0))}</span><span class="brand-name">A little celebration<small>Made just for you</small></span></a><nav class="chapter-nav" aria-label="Birthday chapters">${chapters.map(([key, url, label]) => `<a href="${url}" ${page === key ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav><span class="date-badge">${icon('star')} ${escape(config.date).toUpperCase()}</span></header>`;
-  const footer = `<footer class="site-footer"><span>Made with ${icon('heart')} by ${sender}, for ${name}.</span><span class="footer-right">Some people make life a little lovelier.</span></footer>`;
+  const footer = `<footer class="site-footer"><span>4kumkum · Kumkum by Me ${icon('heart')} by ${sender}</span><span class="footer-right">Some people make life a little lovelier.</span></footer>`;
   const strip = `<section class="story-strip" aria-label="A few things waiting for you"><a class="story-item" href="index.html"><span class="story-icon">${icon('flower')}</span><div><h3>A rose that never fades</h3><p>Little words. A thousand feelings.</p></div></a><a class="story-item" href="home.html"><span class="story-icon">${icon('mail')}</span><div><h3>A note from the heart</h3><p>Some things deserve to be written.</p></div></a><a class="story-item" href="third.html"><span class="story-icon">${icon('photo')}</span><div><h3>Moments to keep</h3><p>A little collection of your magic.</p></div></a></section>`;
   const closeButton = `<button class="icon-button close-dialog" aria-label="Close dialog">${icon('close')}</button>`;
   const views = {
     rose: `<main id="main"><section class="hero"><div class="hero-copy"><div class="eyebrow">A birthday, a rose, a little wonder</div><h1>A little magic.<br>Just for you,<br class="desktop-break"> <em class="recipient">${name}.</em></h1><p>If every little wish could become a petal,<br>this is what I’d make for you. A rose made<br class="desktop-break"> of words, and a day made for you.</p><div class="button-row"><button class="button" id="open-surprise">Open your surprise ${icon('arrow')}</button><button class="text-button" id="watch-bloom">${icon('play')} Watch it bloom</button></div><div class="little-note">${icon('heart')} A little corner of the internet, just for you.</div><div class="dedication"><div class="avatar-stack" aria-hidden="true"><span>${escape(config.sender.charAt(0))}</span><span>${escape(config.name.charAt(0))}</span></div><p>For my favourite birthday girl.<br><strong>With love, your friend ${sender}</strong></p></div></div><div class="rose-wrap" id="rose-wrap"><div class="rose-topline"><span><i class="live-dot"></i>WORDS INTO SOMETHING BEAUTIFUL</span><span>01 / 04</span></div><canvas id="rose-canvas" role="img" tabindex="0" aria-label="A rotating pink rose formed from I love you in 16 languages. Drag horizontally or use left and right arrow keys to rotate it.">A pink rose made from words in 16 languages.</canvas><div class="rose-caption"><span>Every word, a little petal.</span><small><span id="word-count" style="font:inherit;color:inherit">Thousands of</span> phrases · 16 languages · one you</small></div><span class="orbit-tag">DRAG TO EXPLORE</span><div class="rose-controls">${iconButton('pause-rose', 'pause', 'Pause animation')}${iconButton('replay-rose', 'replay', 'Replay flower generation')}<span class="control-divider"></span>${iconButton('save-rose', 'download', 'Save rose as an image')}${iconButton('fullscreen-rose', 'expand', 'Enter full screen')}</div></div></section>${strip}</main><dialog class="modal" id="unlock-dialog" aria-labelledby="unlock-title">${closeButton}<div class="eyebrow">An invitation for one</div><h2 id="unlock-title">This one’s <em>for you.</em></h2><p>A tiny birthday ritual before the surprise.</p><form id="unlock-form"><label for="birthday-name">Enter your birthday password</label><input id="birthday-name" type="password" name="password" autocomplete="current-password" placeholder="Your secret password" maxlength="80" required aria-describedby="name-error"><div class="form-error" id="name-error" role="status"></div><button class="button" type="submit">Let’s celebrate ${icon('arrow')}</button></form></dialog>`,
-    birthday: `<main id="main"><section class="birthday-grid"><div class="photo-composition"><div class="portrait-frame"><img class="portrait" src="${photo(3)}" alt="${name}, the birthday girl" fetchpriority="high"></div><span class="photo-star" aria-hidden="true">✧</span><span class="portrait-tag">The world is brighter with you.</span></div><div class="birthday-message"><div class="eyebrow">Chapter two · your special day</div><h1>Here’s to you,<br><em>birthday girl.</em></h1><p>To your kindness, your creativity, and all the little things that make you, you. May this next chapter be full of moments you’ll want to keep forever.</p><p>There’s a little something I wanted to tell you.</p><div class="button-row"><button class="button" id="read-letter">${icon('mail')} A letter for you</button><a class="text-button" href="second.html">Make a wish ${icon('arrow')}</a></div></div></section>${strip}</main><dialog class="modal" id="letter-dialog" aria-labelledby="letter-title">${closeButton}<div class="eyebrow">A note from the heart</div><h2 id="letter-title">Dear <em>${name},</em></h2>${config.letter.map((p) => `<p>${escape(p)}</p>`).join('')}<div class="signature"><small>Your friend,</small>${sender}</div><a class="button" href="second.html">Now, make a wish ${icon('arrow')}</a></dialog>`,
+    birthday: `<main id="main"><section class="birthday-grid"><div class="photo-composition"><div class="portrait-frame"><img class="portrait" src="${escape(config.portrait || config.photos.find(item => item.src)?.src || 'assets/images/favicon.svg')}" alt="${name}, the birthday girl" fetchpriority="high"></div><span class="photo-star" aria-hidden="true">✧</span><span class="portrait-tag">The world is brighter with you.</span></div><div class="birthday-message"><div class="eyebrow">Chapter two · your special day</div><h1>Here’s to you,<br><em>birthday girl.</em></h1><p>To your kindness, your creativity, and all the little things that make you, you. May this next chapter be full of moments you’ll want to keep forever.</p><p>There’s a little something I wanted to tell you.</p><div class="button-row"><button class="button" id="read-letter">${icon('mail')} A letter for you</button><a class="text-button" href="second.html">Make a wish ${icon('arrow')}</a></div></div></section>${strip}</main><dialog class="modal" id="letter-dialog" aria-labelledby="letter-title">${closeButton}<div class="eyebrow">A note from the heart</div><h2 id="letter-title">Dear <em>${name},</em></h2>${config.letter.map((p) => `<p>${escape(p)}</p>`).join('')}<div class="signature"><small>Your friend,</small>${sender}</div><a class="button" href="second.html">Now, make a wish ${icon('arrow')}</a></dialog>`,
     wish: `<main id="main"><div class="page-heading"><div class="eyebrow">Chapter three · a little birthday magic</div><h1>Close your eyes.<br><em>Make a wish.</em></h1><p>Something big. Something little. Something only you know.<br>When you’re ready, blow out your candles.</p></div><div class="cake-scene" role="img" aria-label="A pink birthday cake with 21 lit candles" id="cake-scene"><div class="cake" id="cake"><div class="cake-plate"></div><div class="cake-layer"></div><div class="cake-icing"></div><div class="candles">${'<div class="candle"><span class="flame"></span></div>'.repeat(21)}</div></div><span class="cake-spark" aria-hidden="true">✧</span><span class="cake-spark" aria-hidden="true">✦</span><span class="cake-spark" aria-hidden="true">✧</span></div><p class="wish-status" id="wish-status" role="status">Enable the microphone, then blow toward it in short puffs.</p><div class="page-actions"><button class="button" id="wish-mic">Enable microphone</button><button class="text-button" id="blow-candles">Tap to blow</button><a class="text-button" href="third.html">Your little memory box ${icon('arrow')}</a></div>${strip}</main>`,
-    memories: `<main id="main"><div class="page-heading"><div class="eyebrow">The final chapter · keep these close</div><h1>Little moments.<br><em>Lovely you.</em></h1><p>A few photos, a few words, and so many reasons to celebrate you.</p></div><div class="memory-toolbar"><span>${config.photos.length} little reminders of how special you are</span><button class="text-button" id="shuffle-memories">${icon('replay')} Shuffle memories</button></div><section class="memory-grid" id="memory-grid" aria-label="Birthday photo scrapbook"></section><div class="page-actions"><a class="button secondary" href="index.html">${icon('replay')} A little magic, all over again</a></div></main><dialog class="modal" id="memory-dialog" aria-labelledby="memory-title">${closeButton}<h2 class="sr-only" id="memory-title">A memory for ${name}</h2><img class="memory-dialog-photo" id="memory-dialog-photo" alt=""><p id="memory-dialog-note"></p><div class="memory-dialog-controls">${iconButton('previous-memory', 'back', 'Previous memory')}<span id="memory-position" aria-live="polite"></span>${iconButton('next-memory', 'arrow', 'Next memory')}</div></dialog>`,
+    memories: `<main id="main"><div class="page-heading"><div class="eyebrow">The final chapter · keep these close</div><h1>Little moments.<br><em>Lovely you.</em></h1><p>A few photos, a few words, and so many reasons to celebrate you.</p></div><div class="memory-toolbar"><span>Drag a card by its top edge. Double-tap to read.</span><button class="text-button" id="shuffle-memories">${icon('replay')} Shuffle memories</button></div><section class="memory-grid" id="memory-grid" aria-label="Birthday photo scrapbook"></section><div class="page-actions"><a class="button secondary" href="index.html">${icon('replay')} A little magic, all over again</a></div></main><dialog class="modal" id="memory-dialog" aria-labelledby="memory-title">${closeButton}<h2 class="sr-only" id="memory-title">A memory for ${name}</h2><img class="memory-dialog-photo" id="memory-dialog-photo" alt=""><p id="memory-dialog-note"></p><div class="memory-dialog-controls">${iconButton('previous-memory', 'back', 'Previous memory')}<span id="memory-position" aria-live="polite"></span>${iconButton('next-memory', 'arrow', 'Next memory')}</div></dialog>`,
   };
   document.getElementById('app').innerHTML =
     `<div class="shell">${header}${views[page] || views.rose}${footer}</div><div id="toast" class="toast" role="status" hidden></div>`;
-  document.title =
-    page === 'rose'
-      ? `A little magic for ${config.name}`
-      : `${chapters.find((c) => c[0] === page)?.[2] || 'Happy birthday'} · ${config.name}`;
   let toastTimeout;
   function toast(message) {
     const el = document.getElementById('toast');
@@ -451,8 +447,7 @@
 
     let front = 0,
       drag = null,
-      lastTap = null,
-      columns = 0;
+      lastTap = null;
     const bound = (n) => Math.max(0, Math.min(1, n));
     function place(card, x, y) {
       card.style.left = bound(x) * (grid.clientWidth - card.offsetWidth) + 'px';
@@ -461,20 +456,30 @@
       card.dataset.y = bound(y);
     }
     function arrange(reset = false) {
-      const cols =
-        grid.clientWidth >= 820 ? 5 : grid.clientWidth >= 540 ? 4 : grid.clientWidth >= 335 ? 3 : 2;
-      const rows = Math.ceil(order.length / cols);
-      const width = Math.min(155, Math.floor((grid.clientWidth / cols) * 0.92));
+      const width = Math.min(148, Math.round(grid.clientWidth * 0.37));
+      const pileCount = Math.max(1, Math.ceil(order.length / 4));
+      const height = width + 80 + Math.ceil(pileCount * width * width * 1.65 / grid.clientWidth);
       grid.style.setProperty('--paper', width + 'px');
-      grid.style.height = rows * (width + 24) + 32 + 'px';
+      grid.style.height = height + 'px';
+      let anchorX, anchorY, direction;
+      const phase = Math.random() * Math.PI * 2;
       Array.from(grid.children).forEach((card, i) => {
-        if (!reset && columns === cols) return place(card, +card.dataset.x, +card.dataset.y);
-        const x =
-          (((i % cols) + 0.5 + 0.14 * Math.sin(i * 4.3)) * grid.clientWidth) / cols - width / 2;
-        const y = 16 + Math.floor(i / cols) * (width + 24) + 14 * Math.cos(i * 3.8);
-        place(card, x / (grid.clientWidth - width), y / (grid.clientHeight - card.offsetHeight));
+        if (!reset) return place(card, +card.dataset.x, +card.dataset.y);
+        const pile = Math.floor(i * pileCount / order.length);
+        const layer = i - Math.ceil(pile * order.length / pileCount);
+        if (layer === 0) {
+          const angle = phase + pile * 2.4;
+          const radius = Math.sqrt((pile + 0.5) / pileCount);
+          anchorX = 0.5 + Math.cos(angle) * radius * 0.4;
+          anchorY = 0.5 + Math.sin(angle) * radius * 0.4;
+          direction = Math.random() < 0.5 ? -1 : 1;
+        }
+        // Offset consecutive cards within each pile so their corners peek through.
+        const x = anchorX + ((layer - 1.5) * direction * 12 + Math.random() * 10 - 5) / (grid.clientWidth - width);
+        const y = anchorY + ((layer - 1.5) * 16 + Math.random() * 8 - 4) / (height - card.offsetHeight);
+        card.style.setProperty('--angle', (Math.random() * 26 - 13).toFixed(1) + 'deg');
+        place(card, x, y);
       });
-      columns = cols;
     }
     function renderMemories() {
       front = 0;
@@ -485,7 +490,7 @@
         const card = document.createElement('button');
         card.className = 'memory-card';
         card.dataset.position = position;
-        card.style.setProperty('--angle', Math.sin(index * 7.1 + 1) * 10 + 'deg');
+        card.style.zIndex = ++front;
         card.setAttribute(
           'aria-label',
           'Read card ' + (index + 1) + ', ' + (item.title || 'Photo memory'),
@@ -496,16 +501,16 @@
           ' &nbsp; ⠿</span>' +
           (item.title
             ? '<span class="paper-note">' + icon('heart') + escape(item.title) + '</span>'
-            : '<img class="memory-photo" draggable="false" alt="" src="' + photo(index) + '">');
+            : '<img class="memory-photo" loading="lazy" decoding="async" draggable="false" alt="" src="' + photo(index) + '">');
         grid.appendChild(card);
       });
       prepareImages(grid);
       arrange(true);
     }
-    renderMemories();
+    shuffleMemories();
     new ResizeObserver(() => arrange()).observe(grid);
     function openCard(card) {
-      if (Number(card.dataset.position) === 19) window.BirthdayEffects?.burst();
+      if (Number(card.dataset.position) === order.length - 1) window.BirthdayEffects?.burst();
       lastTap = null;
       showMemory(Number(card.dataset.position));
       dialog.showModal();
@@ -513,8 +518,7 @@
     grid.addEventListener('pointerdown', (e) => {
       const card = e.target.closest('.memory-card');
       if (!card || e.button !== 0 || !e.isPrimary) return;
-      const wasFront =
-        front === 0 ? card === grid.lastElementChild : Number(card.style.zIndex) === front;
+      const wasFront = Number(card.style.zIndex) === front;
       card.style.zIndex = ++front;
       drag = {
         card,
@@ -527,6 +531,10 @@
         moved: false,
         wasFront,
       };
+      if (drag.handle) {
+        e.preventDefault();
+        card.focus({ preventScroll: true });
+      }
       card.setPointerCapture(e.pointerId);
     });
     grid.addEventListener('pointermove', (e) => {
@@ -585,12 +593,15 @@
         showMemory(current + (e.key === 'ArrowRight' ? 1 : -1));
       }
     });
-    document.getElementById('shuffle-memories').addEventListener('click', () => {
+    function shuffleMemories() {
       for (let i = order.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [order[i], order[j]] = [order[j], order[i]];
       }
       renderMemories();
+    }
+    document.getElementById('shuffle-memories').addEventListener('click', () => {
+      shuffleMemories();
       toast('A fresh little mix of memories.');
     });
   }

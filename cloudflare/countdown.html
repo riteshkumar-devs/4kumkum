@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#190e16">
+  <title>4kumkum · Kumkum by Me (kumkumbyme) | Birthday Countdown</title>
+  <meta name="description" content="Kumkum by Me is Ritesh’s birthday surprise for Kumkum. Follow the 4kumkum countdown to midnight on 27 December 2026, India time.">
+  <link rel="canonical" href="{{ORIGIN}}/">
+  <meta property="og:title" content="4kumkum · Kumkum by Me">
+  <meta property="og:description" content="A birthday wish for Kumkum, waiting for midnight on 27 December.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ORIGIN}}/">
+  <meta property="og:site_name" content="4kumkum">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"4kumkum","alternateName":["kumkumbyme","Kumkum by Me","4UKumkum"],"url":"{{ORIGIN}}/"}</script>
+  <noscript><meta http-equiv="refresh" content="{{SECONDS}};url=/"></noscript>
+  <style>
+    * { box-sizing:border-box }
+    html { color-scheme:dark; background:#190e16 }
+    body { margin:0; min-height:100vh; min-height:100svh; display:grid; place-items:center; padding:24px; text-align:center;
+      color:#ffecdf; background:radial-gradient(ellipse at 50% 26%,#532438 0,transparent 64%),#190e16;
+      font:16px/1.55 system-ui,sans-serif }
+    main { width:min(100%,42rem) }
+    .brand { color:#ecc196; letter-spacing:.18em; font-size:14px }
+    h1 { font:italic 600 clamp(42px,9vw,86px)/1.04 Georgia,serif; margin:18px 0 }
+    .date { color:#eac8cb }
+    .clock { display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(5px,2vw,16px); margin:32px auto; max-width:520px }
+    .clock span { display:grid; padding:12px 2px; border-block:1px solid #cc9b8b55 }
+    b { font:500 clamp(28px,8vw,60px)/1.15 Georgia,serif; font-variant-numeric:tabular-nums }
+    small { font-size:12px; color:#e9c1b2 }
+    .wish { color:#e4bac8; font:italic 18px/1.5 Georgia,serif }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">4kumkum</div>
+    <h1>Kumkum by Me</h1>
+    <p class="date">A birthday surprise for Kumkum opens<br><time datetime="{{RELEASE}}">27 December 2026 at midnight, India time</time>.</p>
+    <div class="clock" role="timer" aria-label="Time until the birthday surprise" aria-live="off">
+      <span><b>{{D}}</b><small>Days</small></span><span><b>{{H}}</b><small>Hours</small></span>
+      <span><b>{{M}}</b><small>Minutes</small></span><span><b>{{S}}</b><small>Seconds</small></span>
+    </div>
+    <p class="wish">For you, Kumkum. May 2027 bring you even more reasons to smile.<br>— Ritesh</p>
+  </main>
+  <script>
+    const digits = document.querySelectorAll('.clock b');
+    let end = performance.now() + {{REMAINING}};
+    let timer, checking = false;
+    async function sync() {
+      if (checking) return;
+      checking = true;
+      let retry = false;
+      try {
+        const response = await fetch('/release-status', {cache:'no-store'});
+        if (!response.ok) throw Error();
+        const state = await response.json();
+        if (state.open) { location.replace('/'); return; }
+        end = performance.now() + state.remaining;
+      } catch { retry = true; }
+      finally { checking = false; }
+      clearTimeout(timer);
+      timer = setTimeout(retry ? sync : tick, retry ? 2000 : 0);
+    }
+    function tick() {
+      const seconds = Math.max(0, Math.ceil((end-performance.now())/1000));
+      const values = [Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];
+      values.forEach((value,i) => { digits[i].textContent = String(value).padStart(2,'0'); });
+      if (!seconds) { sync(); return; }
+      clearTimeout(timer);
+      timer = setTimeout(tick, Math.min(1000, end-performance.now()));
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+    window.addEventListener('pageshow', event => { if (event.persisted) sync(); });
+    tick();
+  </script>
+</body>
+</html>
+

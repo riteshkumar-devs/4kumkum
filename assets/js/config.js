@@ -1,8 +1,10 @@
-// Personalize the celebration here. Photos remain on the original ImageKit host.
+// Personalize the celebration here. Photo paths are relative to the site root.
 window.BIRTHDAY = {
   name: 'KUMKUM',
   password: 'Kumkum',
   sender: 'Ritesh',
+  roseDedication: ['I', 'love you', 'Kumkum'],
+  portrait: 'assets/images/pic_kumkum/img1.jpg',
   date: '27 December',
   letter: [
     'Happy Birthday, KUMKUM! Today is your special day, and I just want to say how happy I am to have a friend like you.',
@@ -11,32 +13,35 @@ window.BIRTHDAY = {
   ],
   photos: [
     {
-      file: 'IMG-20250728-WA0006.jpg',
-      note: 'Keep that beautiful smile. It makes the ordinary days a little brighter.',
+      src: 'assets/images/pic_kumkum/img1.jpg', 
+      note: 'Write what you remember about this day.' 
     },
     {
-      file: 'IMG-20250728-WA0009.jpg',
-      note: 'A kind heart. A beautiful soul. A whole lot of magic.',
+      src: 'assets/images/pic_kumkum/img2.jpg', 
+      note: 'Write what you remember about this day.' 
     },
     {
-      file: 'IMG-20250728-WA0017.jpg',
-      note: 'A little reminder: you will always have someone cheering you on.',
+      src: 'assets/images/pic_kumkum/img3.jpg', 
+      note: 'Write what you remember about this day.' 
     },
     {
-      file: 'IMG-20250728-WA0024.jpg',
-      note: 'Never stop being wonderfully, unapologetically you.',
+      src: 'assets/images/pic_kumkum/img4.jpg', 
+      note: 'Write what you remember about this day.' 
     },
     {
-      file: 'IMG-20250728-WA0023.jpg',
-      note: 'Your presence has this quiet magic. It makes everything feel better.',
+      src: 'assets/images/pic_kumkum/img5.jpg', 
+      note: 'Write what you remember about this day.' 
     },
     {
-      file: 'IMG-20250728-WA0008.jpg',
-      note: 'Here’s to the little conversations that turn into the best memories.',
+      src: 'assets/images/pic_kumkum/img6.jpg', 
+      note: 'Write what you remember about this day.' 
     },
-    { file: 'IMG-20250728-WA0007.jpg', note: 'Dream a little bigger this year. I believe in you.' },
     {
-      file: 'IMG-20250728-WA0019.jpg',
+      src: 'assets/images/pic_kumkum/img7.png', 
+      note: 'Write what you remember about this day.' 
+    },
+    {
+      src: 'assets/images/pic_kumkum/img2.jpg',
       note: 'And once again… happy birthday, yaar! Enjoy every moment of your day.',
     },
     {
@@ -86,6 +91,10 @@ window.BIRTHDAY = {
     {
       title: 'From Ritesh',
       note: 'Of all the things I could say today, this one matters most. I’m glad we’re friends. Happy birthday, Kumkum!',
+    },
+    {
+      src: 'assets/images/pic_kumkum/img1.jpg', 
+      note: 'Write what you remember about this day.' 
     },
   ],
 };

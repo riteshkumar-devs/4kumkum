@@ -30,6 +30,7 @@
     }
     constructor(canvas) {
       this.canvas = canvas;
+      this.dedication = window.BIRTHDAY?.roseDedication || ['I', 'love you', 'Kumkum'];
       this.ctx = canvas.getContext('2d', { alpha: false });
       if (!this.ctx) throw new Error('Canvas is unavailable');
       this.motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -478,29 +479,50 @@
       this.schedule();
     }
     drawDedication(pulse) {
-      const { ctx, width: w } = this;
-      const { centerY, span } = this.stage();
+      const { ctx, width: w, height: h } = this;
       const opacity = smooth((this.generation * duration - 1.5) / 2) * smooth(3 - this.zoom);
-      if (!opacity) return;
-      const size = Math.min(w * 0.128, span * 0.12);
-      const y = centerY - span * 0.35;
-      ctx.save();
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = 'italic 500 ' + size + 'px Georgia, serif';
-      ctx.globalAlpha = opacity * (0.56 + pulse * 0.08);
-      ctx.fillStyle = '#ffe1ed';
-      if (!this.phone) {
-        ctx.shadowColor = '#ff5a9355';
-        ctx.shadowBlur = size * 0.22;
+      if (!opacity || !this.dedication.length) return;
+
+      // Rasterize the large background lettering once per canvas size.
+      const width = Math.max(1, Math.round(w));
+      const height = Math.max(1, Math.round(h));
+      const layer = this.dedicationLayer ||= document.createElement('canvas');
+      if (this.dedicationWidth !== width || this.dedicationHeight !== height) {
+        layer.width = this.dedicationWidth = width;
+        layer.height = this.dedicationHeight = height;
+        const ink = layer.getContext('2d');
+        const wash = ink.createLinearGradient(0, 0, width * 0.35, height);
+        wash.addColorStop(0, '#d3a0ae');
+        wash.addColorStop(0.5, '#c78396');
+        wash.addColorStop(1, '#e5b5a7');
+        ink.fillStyle = wash;
+        ink.textAlign = 'left';
+        ink.textBaseline = 'alphabetic';
+        const band = height * 0.91 / this.dedication.length;
+        this.dedication.forEach((line, i) => {
+          if (!line.trim()) return;
+          ink.font = (i === 1 ? 'italic ' : '') + 'bold 100px Georgia, "Times New Roman", serif';
+          const metrics = ink.measureText(line);
+          const left = metrics.actualBoundingBoxLeft || 0;
+          const inkWidth = Math.max(1, left + (metrics.actualBoundingBoxRight || metrics.width));
+          const ascent = metrics.actualBoundingBoxAscent || 72;
+          const inkHeight = ascent + (metrics.actualBoundingBoxDescent || 0);
+          const fitX = width * 0.96 / inkWidth;
+          const fitY = band * 0.86 / inkHeight;
+          const sx = Math.min(fitX, fitY * 1.8);
+          const sy = Math.min(fitY, fitX * 1.55);
+          const center = height * 0.045 + band * (i + 0.5);
+          ink.save();
+          ink.translate((width - inkWidth * sx) / 2, center - inkHeight * sy / 2);
+          ink.scale(sx, sy);
+          ink.fillText(line, left, ascent);
+          ink.restore();
+        });
       }
-      ctx.fillText('I love you', w / 2, y, w * 0.88);
-      const subSize = Math.max(9, Math.min(12, size * 0.25));
-      if (!this.phone) ctx.shadowBlur = Math.max(1, subSize * 0.4);
-      ctx.font = '600 ' + subSize + 'px "DM Sans", sans-serif';
-      ctx.globalAlpha = opacity * (0.62 + pulse * 0.06);
-      ctx.fillStyle = '#f0c597';
-      ctx.fillText('FOR KUMKUM', w / 2, y + size * 0.72, w * 0.84);
+
+      ctx.save();
+      ctx.globalAlpha = opacity * (0.17 + pulse * 0.018);
+      ctx.drawImage(layer, 0, 0, w, h);
       ctx.restore();
     }
     drawBalloons(time) {

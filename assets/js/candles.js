@@ -17,6 +17,7 @@ window.setupBirthdayCandles = function (name, celebrate) {
   function reset() {
     remaining = candles.slice();
     puffs = 0;
+    scene.style.setProperty('--candlelight', '1');
     for (const candle of candles) candle.classList.remove('out');
     scene.setAttribute('aria-label', 'A pink birthday cake with 21 lit candles');
     status.textContent = 'Blow toward the microphone two or three times. A stronger puff puts out more candles.';
@@ -46,6 +47,7 @@ window.setupBirthdayCandles = function (name, celebrate) {
       candle.style.setProperty('--fade', (.35 - strength * .22) + 's');
       candle.classList.add('out');
     }
+    scene.style.setProperty('--candlelight', String(remaining.length / candles.length));
     scene.setAttribute('aria-label', 'A pink birthday cake with ' + remaining.length + ' candles lit');
     if (remaining.length) {
       status.textContent = remaining.length + ' candles still glowing. Take another breath.';

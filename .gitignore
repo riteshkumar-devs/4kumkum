@@ -2,3 +2,5 @@ node_modules/
 .test-artifacts/
 __pycache__/
 media/*.webm
+cloudflare-dist/
+.wrangler/

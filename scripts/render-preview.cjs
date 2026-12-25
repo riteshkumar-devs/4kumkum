@@ -7,10 +7,24 @@ const root = path.resolve(__dirname, '..');
 const out = path.join(root, '.test-artifacts');
 fs.mkdirSync(out, { recursive: true });
 const mode = process.argv[2] || 'check';
+const built = process.argv.includes('--built') || mode === 'release-browser';
+const servedRoot = built ? path.join(root, 'cloudflare-dist') : root;
+let testWorker;
+let releaseTestClock;
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let recordingDone = false;
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  if (testWorker) {
+    const reply = await testWorker.fetch(new Request(url, {method:req.method, headers:req.headers}), {
+      ASSETS: {fetch: () => null} // Delegate unlocked requests to the local static server below.
+    });
+    if (reply) {
+      res.writeHead(reply.status, Object.fromEntries(reply.headers));
+      res.end(Buffer.from(await reply.arrayBuffer()));
+      return;
+    }
+  }
   if (url.pathname === '/save' && req.method === 'POST') {
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
@@ -23,10 +37,10 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   const file = path.resolve(
-    root,
+    servedRoot,
     '.' + decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname),
   );
-  if (!file.startsWith(root + path.sep)) {
+  if (!file.startsWith(servedRoot + path.sep)) {
     res.writeHead(403);
     res.end();
     return;
@@ -38,6 +52,8 @@ const server = http.createServer(async (req, res) => {
       '.css': 'text/css',
       '.svg': 'image/svg+xml',
       '.webm': 'video/webm',
+      '.wav': 'audio/wav',
+      '.jpg': 'image/jpeg',
     };
     res.setHeader('Content-Type', mime[path.extname(file)] || 'application/octet-stream');
     const bytes = fs.readFileSync(file);
@@ -129,6 +145,14 @@ let chrome, ws;
     deviceScaleFactor: 1,
     mobile: true,
   });
+  if (mode === 'release-browser') {
+    // Simulate only the server clock inside this in-memory copy of the built Worker.
+    const workerSource = fs.readFileSync(path.join(servedRoot, '_worker.js'), 'utf8');
+    releaseTestClock = {now:Date.parse('2026-12-26T18:29:58Z')};
+    globalThis.releaseTestClock = releaseTestClock;
+    const clock = 'const Date = class extends globalThis.Date { static now() { return globalThis.releaseTestClock.now; } };';
+    testWorker = (await import('data:text/javascript;base64,' + Buffer.from(clock + workerSource).toString('base64'))).default;
+  }
   await call('Page.navigate', {
     url:
       mode === 'entry-file' || mode === 'audio-file'
@@ -140,7 +164,33 @@ let chrome, ws;
               ? '/media/preview.html'
               : '/'),
   });
-  if (mode === 'mobile-layout') {
+  if (mode === 'release-browser') {
+    for (let i=0; i<50 && !(await evaluate("!!document.querySelector('.clock')")); i++) await delay(60);
+    const locked = await evaluate(`(async()=>({
+      clock:!!document.querySelector('.clock'),
+      privateStatus:(await fetch('/assets/js/config.js')).status,
+      overflow:document.documentElement.scrollWidth > innerWidth
+    }))()`);
+    console.log('Countdown', locked);
+    if (!locked.clock || locked.privateStatus !== 404 || locked.overflow) throw Error('Countdown or asset lock failed');
+    releaseTestClock.now += 2000;
+    for (let i=0;i<200 && !(await evaluate("!!document.querySelector('#opening-skip')"));i++) await delay(100);
+    if (!(await evaluate("!!document.querySelector('#opening-skip')"))) throw Error('Automatic entry failed');
+    console.log('Countdown automatically reloaded into birthday intro');
+    if (errors.length) throw Error(JSON.stringify(errors));
+  } else if (mode === 'rose-lettering') {
+    await call('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+    for (const [width,height] of [[390,844],[1366,768]]) {
+      await call('Emulation.setDeviceMetricsOverride', {width,height,deviceScaleFactor:1,mobile:width<600});
+      await call('Page.navigate', {url:base+'/index.html?flower'});
+      for (let i=0;i<100 && !(await evaluate("!!document.querySelector('.intro-stage canvas')"));i++) await delay(100);
+      if (!(await evaluate("!!document.querySelector('.intro-stage canvas')"))) throw Error('Rose is missing');
+      await delay(1000);
+      const png = await call('Page.captureScreenshot', {format:'png'});
+      fs.writeFileSync(path.join(out,'rose-lettering-'+width+'.png'),Buffer.from(png.data,'base64'));
+    }
+    if (errors.length) throw Error(JSON.stringify(errors));
+  } else if (mode === 'mobile-layout') {
     for (const width of [320, 390, 430]) {
       await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 2, mobile: true });
       await call('Page.navigate', { url: base + '/' });
@@ -179,6 +229,11 @@ let chrome, ws;
       const bar = await evaluate(`(() => {
         const bar = document.querySelector('.intro-stage .rose-controls');
         const rect = bar.getBoundingClientRect();
+        const sound = document.querySelector('.birthday-sound-toggle').getBoundingClientRect();
+        const enter = document.querySelector('.intro-stage .intro-skip').getBoundingClientRect();
+        const heading = document.querySelector('.offering-title').getBoundingClientRect();
+        if (sound.top < heading.bottom || sound.right > enter.left) throw Error('Rose controls overlap on phone');
+
         bar.querySelector('.rose-more').click();
         const accessible = [...bar.querySelectorAll('button')].every(b => b.getBoundingClientRect().width > 0);
         return {width:rect.width, height:rect.height, accessible};
@@ -521,14 +576,56 @@ let chrome, ws;
       ],
       [
         '/third.html',
-        "document.querySelectorAll('.memory-card').length===20",
-        "document.querySelectorAll('.memory-card')[19].click()",
+        "window.BIRTHDAY?.photos.length > 0 && document.querySelectorAll('.memory-card').length===BIRTHDAY.photos.length",
+        "document.querySelector('#memory-grid').lastElementChild.click()",
       ],
     ]) {
       await call('Page.navigate', { url: base + page });
       for (let i = 0; i < 100; i++) {
         if (await evaluate(ready)) break;
         await delay(100);
+      }
+      const layout = await evaluate(`(async () => {
+        const title = document.querySelector('main h1');
+        await document.fonts.ready;
+        return {
+          width: document.documentElement.clientWidth,
+          content: document.documentElement.scrollWidth,
+          heading: getComputedStyle(title).fontFamily,
+          displayFontLoaded: [...document.fonts].some(face => face.family.includes('Cormorant') && face.status === 'loaded')
+        };
+      })()`);
+      console.log('phone layout', page, layout);
+      if (layout.content > layout.width || !layout.heading.includes('Cormorant')) throw Error('Chapter layout or heading failed: ' + page);
+      if (page === '/third.html') {
+        const result = await evaluate(`(() => {
+          const grid = document.getElementById('memory-grid');
+          const layout = () => [...grid.children].map(card => [card.getAttribute('aria-label'), card.style.left, card.style.top]);
+          const before = JSON.stringify(layout());
+          document.getElementById('shuffle-memories').click();
+          const top = grid.lastElementChild, under = top.previousElementSibling;
+          const a = top.getBoundingClientRect(), b = under.getBoundingClientRect();
+          if (Math.min(a.right,b.right) <= Math.max(a.left,b.left) || Math.min(a.bottom,b.bottom) <= Math.max(a.top,b.top))
+            throw Error('Top two cards do not overlap');
+          if (before === JSON.stringify(layout())) throw Error('Shuffle did not change the pile');
+          top.scrollIntoView({block:'center', behavior:'instant'});
+          const grip = top.querySelector('.paper-grip').getBoundingClientRect();
+          const hit = document.elementFromPoint(grip.x+grip.width/2, grip.y+grip.height/2);
+          if (hit !== top.querySelector('.paper-grip')) throw Error('Grip covered by ' + hit?.outerHTML.slice(0,150));
+          return {x:grip.x+grip.width/2, y:grip.y+grip.height/2, left:top.offsetLeft, top:top.offsetTop, dx:+top.dataset.x > .5 ? -32 : 32, dy:+top.dataset.y > .5 ? -24 : 24};
+        })()`);
+        await call('Emulation.setTouchEmulationEnabled', {enabled:true});
+        await call('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{x:result.x,y:result.y}]});
+        await call('Input.dispatchTouchEvent', {type:'touchMove', touchPoints:[{x:result.x+result.dx,y:result.y+result.dy}]});
+        await call('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+        await delay(150);
+        const moved = await evaluate("(()=>{const c=document.querySelector('#memory-grid').lastElementChild;return [c.offsetLeft,c.offsetTop]})()");
+        if (result.left === moved[0] && result.top === moved[1]) throw Error('Card handle did not move');
+        const point = await evaluate("(()=>{const r=document.querySelector('#memory-grid').lastElementChild.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");
+        await call('Input.dispatchMouseEvent', {type:'mousePressed', ...point, button:'left', clickCount:1});
+        await call('Input.dispatchMouseEvent', {type:'mouseReleased', ...point, button:'left', clickCount:1});
+        if (!(await evaluate("document.querySelector('#memory-dialog').open"))) throw Error('Raised card did not open');
+        await evaluate("document.querySelector('#memory-dialog').close()");
       }
       await evaluate(action);
       await delay(1300);
