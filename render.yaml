@@ -1,21 +1,9 @@
 services:
   - type: web
     name: kumkum-birthday
-    runtime: static
-    staticPublishPath: .
-    headers:
-      - path: /*
-        name: X-Content-Type-Options
-        value: nosniff
-      - path: /*.html
-        name: Cache-Control
-        value: public, max-age=0, must-revalidate
-      - path: /*.css
-        name: Cache-Control
-        value: public, max-age=3600
-      - path: /*.js
-        name: Cache-Control
-        value: public, max-age=3600
-      - path: /*.svg
-        name: Cache-Control
-        value: public, max-age=604800
+    runtime: node
+    buildCommand: node scripts/build-pages.mjs
+    startCommand: node scripts/render-server.mjs
+    envVars:
+      - key: NODE_VERSION
+        value: 20
