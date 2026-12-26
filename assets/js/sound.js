@@ -47,7 +47,7 @@
   button.type = 'button';
   button.className = 'birthday-sound-toggle';
   const update = () => {
-    button.textContent = enabled ? '♫ Sound on' : '♫ Enable sound';
+    button.textContent = enabled ? '♫ Disable sound' : '♫ Enable sound';
     button.setAttribute('aria-pressed', String(enabled));
     button.setAttribute(
       'aria-label',

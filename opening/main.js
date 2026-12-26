@@ -3,8 +3,8 @@ function prepareBirthdayEffects() {
   const decorations = document.createElement('div');
   decorations.className = 'opening-decoration';
   decorations.setAttribute('aria-hidden', 'true');
-  const balloons = mobile ? 2 : 4;
-  const total = mobile ? 10 : 18;
+  const balloons = mobile ? 3 : 4;
+  const total = mobile ? 14 : 18;
   for (let i = 0; i < total; i++) {
     const item = document.createElement('span');
     item.className = i < balloons ? 'ambient-balloon' : 'ambient-star';

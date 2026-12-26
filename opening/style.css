@@ -259,6 +259,11 @@ body {
 }
 
 @media screen and (max-width: 500px) {
+  .container div.seven { z-index: 3; pointer-events: none; }
+  .baloons img { width: clamp(72px, 22vw, 112px); }
+  .baloons img:nth-child(even) { left: 3%; }
+  .baloons img:nth-child(odd) { right: 3%; }
+  .baloons img:nth-child(3n + 0) { left: 38%; }
   .container {
     width: 90%;
   }
