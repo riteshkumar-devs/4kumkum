@@ -3,7 +3,7 @@ window.BIRTHDAY = {
   name: 'KUMKUM',
   password: 'Kumkum',
   sender: 'Ritesh',
-  roseDedication: ['I', 'love you', 'Kumkum'],
+  roseDedication: ['I', 'LOVE YOU', 'Kumkum'],
   portrait: 'assets/images/pic_kumkum/img1.jpg',
   date: '27 December',
   letter: [

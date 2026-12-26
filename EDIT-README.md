@@ -36,7 +36,7 @@ The existing `file` entries use filenames from the original ImageKit account. Us
 
 ## Change the rose message
 
-The default is `roseDedication: ['I', 'love you', 'Kumkum']`. Use short lines so the lettering stays readable on a small phone. The three lines stretch across the rose canvas in bold Georgia, with the middle line in bold italic. The message fades as you zoom in to read the individual petals.
+The default is `roseDedication: ['I', 'LOVE YOU', 'Kumkum']`. Use short lines so the lettering stays readable on a small phone. The three lines stretch across the rose canvas in bold Georgia, with the middle line in bold italic. The message fades as you zoom in to read the individual petals.
 
 The handwritten opening asides use Caveat. Their size and the animated underline are in `opening/birthday-background.css`. The scrapbook’s pile size, offsets, and tilt are set by `arrange` in `assets/js/app.js`.
 
