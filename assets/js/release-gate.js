@@ -42,8 +42,8 @@
     wrap.id = 'gh-release-gate';
     wrap.innerHTML =
       '<main>' +
-      '<div class="brand">4kumkum</div>' +
-      '<h1>Kumkum by Me</h1>' +
+      '<div class="brand">Its 4kumkum</div>' +
+      '<h1>AN timer for the exclusive birthday of Kumkum </h1>' +
       '<p class="date">A birthday surprise for Kumkum opens<br><time datetime="' + releaseAt + '">27 December 2026 at midnight, India time</time>.</p>' +
       '<div class="clock" role="timer" aria-label="Time until the birthday surprise" aria-live="off">' +
       '<span><b>00</b><small>Days</small></span>' +
