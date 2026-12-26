@@ -19,7 +19,11 @@
   const theme = new Audio(new URL('birthday-theme.wav', base).href);
   const crackers = new Audio(new URL('firecrackers.wav', base).href);
   theme.loop = true;
-  theme.preload = crackers.preload = 'none';
+  // Fetch the theme while the opening animation is running so playback is
+  // ready when the birthday event reaches its cue. Fireworks stay on-demand.
+  theme.preload = 'auto';
+  crackers.preload = 'none';
+  theme.load();
   theme.volume = 0.3;
   crackers.volume = 0.25;
   let enabled = false,
@@ -81,6 +85,14 @@
     theme.volume = 0.3;
     startTheme();
   };
+  // Hand off cleanly from the firecracker cue to the looping birthday theme.
+  crackers.addEventListener('ended', () => {
+    if (enabled && fireworkStarted !== null) {
+      fireworkStarted = null;
+      theme.volume = 0.3;
+      startTheme();
+    }
+  });
   button.addEventListener('click', () => {
     enabled = needsTap || !enabled;
     needsTap = false;
