@@ -30,7 +30,7 @@
     }
     constructor(canvas) {
       this.canvas = canvas;
-      this.dedication = window.BIRTHDAY?.roseDedication || ['I', 'LOVE YOU', 'Kumkum'];
+      this.dedication = window.BIRTHDAY?.roseDedication || ['I', 'LOVE YOU', 'KUMKUM'];
       this.ctx = canvas.getContext('2d', { alpha: false });
       if (!this.ctx) throw new Error('Canvas is unavailable');
       this.motion = matchMedia('(prefers-reduced-motion: reduce)');

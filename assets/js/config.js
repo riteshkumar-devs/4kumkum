@@ -13,84 +13,84 @@ window.BIRTHDAY = {
   ],
   photos: [
     {
-      src: 'assets/images/pic_kumkum/img1.jpg', 
-      note: 'Write what you remember about this day.' 
+      src: 'assets/images/pic_kumkum/img1.jpg',
+      note: 'Oye meri panda i love youuuuu so muchhhh ❤️❤️❤️'
     },
     {
-      src: 'assets/images/pic_kumkum/img2.jpg', 
-      note: 'Write what you remember about this day.' 
+      src: 'assets/images/pic_kumkum/img2.jpg',
+      note: 'sarii me mat hi puchoo kitni sundar lagtii hooo....'
     },
     {
-      src: 'assets/images/pic_kumkum/img3.jpg', 
-      note: 'Write what you remember about this day.' 
+      src: 'assets/images/pic_kumkum/img3.jpg',
+      note: 'Mene to isko wallpaper lga diya tha itna psnd aaya tha ye...'
     },
     {
-      src: 'assets/images/pic_kumkum/img4.jpg', 
-      note: 'Write what you remember about this day.' 
+      src: 'assets/images/pic_kumkum/img4.jpg',
+      note: 'yuu tirchi najar sa na dekho januuu 🤭🤭'
     },
     {
-      src: 'assets/images/pic_kumkum/img5.jpg', 
-      note: 'Write what you remember about this day.' 
+      src: 'assets/images/pic_kumkum/img5.jpg',
+      note: 'Best photo 🥰🥰 sabse sundar photo aaie thi ye kher sath me photo nhi le pae the na fresher me....'
     },
     {
-      src: 'assets/images/pic_kumkum/img6.jpg', 
-      note: 'Write what you remember about this day.' 
+      src: 'assets/images/pic_kumkum/img6.jpg',
+      note: 'man kar rha h hug kar lu piche se aake '
     },
     {
-      src: 'assets/images/pic_kumkum/img7.png', 
-      note: 'Write what you remember about this day.' 
+      src: 'assets/images/pic_kumkum/img7.jpg',
+      note: 'yaad ha coding karke ye photo ko banaya tha to kitna psnd aaya thaa tumko '
     },
     {
       src: 'assets/images/pic_kumkum/img8.jpg',
-      note: 'And once again… happy birthday, yaar! Enjoy every moment of your day.',
+      note: 'Smile dekho jra apni ek baar kitni cute ho yrr tum ❤️❤️😘😘'
     },
     {
       src: 'assets/images/pic_kumkum/img9.jpg',
-      note: 'And once again… happy birthday, yaar! Enjoy every moment of your day.',
+      note: 'carnival ki pic achi aaie thi na ye vali.......'
     },
     {
       src: 'assets/images/pic_kumkum/img10.jpg',
-      note: 'And once again… happy birthday, yaar! Enjoy every moment of your day.',
+      note: 'vaise to sab keh rahe h tumhara bacha kasie ho gya itni jldi 😅 acha lag raha h vasie ye photo '
     },
     {
       src: 'assets/images/pic_kumkum/img11.jpg',
-      note: 'I hope the biggest slice of cake has your name on it. I’ll happily take the crumbs.',
+      note: 'mene kichi thi achi to aani hi thi '
     },
     {
       src: 'assets/images/pic_kumkum/img12.jpg',
-      note: 'For every clip you share, there are so many tries nobody sees. I’m proud of that patience.',
+      note: 'yaad h tumko hasane ke liye konsa joke mara tha sabke samne I love you bola hota toooooo....'
     },
     {
       src: 'assets/images/pic_kumkum/img13.jpg',
-      note: 'Here’s to the messages that make you grin at your phone in the middle of a perfectly ordinary day.',
+      note: 'Hn is img me bas tumko hasa nhi paya tha kyuki koi sharma rha tha 😒😒'
     },
     {
       src: 'assets/images/pic_kumkum/img14.jpg',
-      note: 'I wish you a slow morning with sunshine through the window and absolutely nowhere to rush off to.',
+      note: 'pedal chalne ke baad photo achi aaie thi vaise 🤣'
     },
     {
       src: 'assets/images/pic_kumkum/img15.jpg',
-      note: 'I hope you get to go somewhere this year that you’ve only ever seen in pictures.',
+      note: 'Janvi keh rhi thi Love Bite tumne yaha di ha aab usko kon hi Batie 🤭'
     },
     {
       src: 'assets/images/pic_kumkum/img16.jpg',
-      note: 'Keep a few of the silly takes for yourself. Sometimes the laugh at the end is the best part.',
+      note: 'Ache lag rahe h na ham dono isme '
     },
     {
       src: 'assets/images/pic_kumkum/img17.jpg',
-      note: 'You can always send me a message, even if all you have to say is “yaar, what a day.”',
+      note: 'kehna padega Jaisi bhi ho I love youuuuuu gawar kahi ki '
     },
     {
       src: 'assets/images/pic_kumkum/img18.jpg',
-      note: 'Think of something you’ve been quietly hoping for. I’m wishing for it too.',
+      note: 'Peperrzz pizza chale auto se dubara 😅😅'
     },
     {
       src: 'assets/images/pic_kumkum/img19.jpg',
-      note: 'I hope we look back on this little birthday website one day and laugh about how many roses and hearts I managed to fit in.',
+      note: 'Har angle se tum bilkul hot lagti ho.'
     },
     {
       src: 'assets/images/pic_kumkum/img20.jpg',
-      note: 'Write what you remember about this day.',
+      note: 'Ek ye photo aur ek sabse pehli valii dono ne bhut confuse kiya kisko front pe rakhuuu fir vo jeet gyii'
     },
   ],
 };
