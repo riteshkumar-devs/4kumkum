@@ -20,7 +20,7 @@ window.setupBirthdayCandles = function (name, celebrate) {
     scene.style.setProperty('--candlelight', '1');
     for (const candle of candles) candle.classList.remove('out');
     scene.setAttribute('aria-label', 'A pink birthday cake with 21 lit candles');
-    status.textContent = 'Blow toward the microphone two or three times. A stronger puff puts out more candles.';
+    status.textContent = 'Speaker ki taraf fuuk maro jaise candel bhujha rhi ho ';
     tap.textContent = 'Tap to blow';
     mic.hidden = false;
   }
@@ -55,8 +55,8 @@ window.setupBirthdayCandles = function (name, celebrate) {
     }
     stopMic();
     mic.hidden = true;
-    tap.textContent = 'Make another wish';
-    status.textContent = 'May your wish find its way to you, ' + name + '.';
+    tap.textContent = 'Dubara wish mangni ha';
+    status.textContent = 'Kash Tumhari sari wish puri ho jae , ' + name + '.';
     celebrate();
   }
 
