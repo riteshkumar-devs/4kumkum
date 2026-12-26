@@ -54,52 +54,43 @@ window.BIRTHDAY = {
     },
     {
       src: 'assets/images/pic_kumkum/img11.jpg',
-      title: 'Save me a slice',
       note: 'I hope the biggest slice of cake has your name on it. I’ll happily take the crumbs.',
     },
     {
       src: 'assets/images/pic_kumkum/img12.jpg',
-      title: 'One more take',
       note: 'For every clip you share, there are so many tries nobody sees. I’m proud of that patience.',
     },
     {
       src: 'assets/images/pic_kumkum/img13.jpg',
-      title: 'The little things',
       note: 'Here’s to the messages that make you grin at your phone in the middle of a perfectly ordinary day.',
     },
     {
       src: 'assets/images/pic_kumkum/img14.jpg',
-      title: 'A quiet morning',
       note: 'I wish you a slow morning with sunshine through the window and absolutely nowhere to rush off to.',
     },
     {
       src: 'assets/images/pic_kumkum/img15.jpg',
-      title: 'Your next adventure',
       note: 'I hope you get to go somewhere this year that you’ve only ever seen in pictures.',
     },
     {
       src: 'assets/images/pic_kumkum/img16.jpg',
-      title: 'Outtakes',
       note: 'Keep a few of the silly takes for yourself. Sometimes the laugh at the end is the best part.',
     },
     {
       src: 'assets/images/pic_kumkum/img17.jpg',
-      title: 'On the hard days',
       note: 'You can always send me a message, even if all you have to say is “yaar, what a day.”',
     },
     {
       src: 'assets/images/pic_kumkum/img18.jpg',
-      title: 'Make a wish',
       note: 'Think of something you’ve been quietly hoping for. I’m wishing for it too.',
     },
     {
       src: 'assets/images/pic_kumkum/img19.jpg',
-      title: 'A future memory',
       note: 'I hope we look back on this little birthday website one day and laugh about how many roses and hearts I managed to fit in.',
     },
     {
-      src: 'assets/images/pic_kumkum/img20.jpg', 
-      note: 'Write what you remember about this day.' 
+      src: 'assets/images/pic_kumkum/img20.jpg',
+      note: 'Write what you remember about this day.',
     },
   ],
 };
