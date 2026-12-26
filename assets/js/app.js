@@ -45,7 +45,7 @@
     ['wish', 'second.html', 'A wish'],
     ['memories', 'third.html', 'Memories'],
   ];
-  const header = `<header class="site-header"><a class="brand" href="index.html" aria-label="A little celebration, home"><span class="brand-mark">${escape(config.name.charAt(0))}</span><span class="brand-name">A little celebration<small>Made just for you</small></span></a><nav class="chapter-nav" aria-label="Birthday chapters">${chapters.map(([key, url, label]) => `<a href="${url}" ${page === key ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav><span class="date-badge">${icon('star')} ${escape(config.date).toUpperCase()}</span></header>`;
+  const header = `<header class="site-header"><a class="brand" href="index.html" aria-label="A little celebration, home"><span class="brand-mark"><img src="assets/images/pic_kumkum/img20.jpg" alt="" decoding="async"></span><span class="brand-name">A little celebration<small>Made just for you</small></span></a><nav class="chapter-nav" aria-label="Birthday chapters">${chapters.map(([key, url, label]) => `<a href="${url}" ${page === key ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav><span class="date-badge">${icon('star')} ${escape(config.date).toUpperCase()}</span></header>`;
   const footer = `<footer class="site-footer"><span>4kumkum · Kumkum by Me ${icon('heart')} by ${sender}</span><span class="footer-right">Some people make life a little lovelier.</span></footer>`;
   const strip = `<section class="story-strip" aria-label="A few things waiting for you"><a class="story-item" href="index.html"><span class="story-icon">${icon('flower')}</span><div><h3>A rose that never fades</h3><p>Little words. A thousand feelings.</p></div></a><a class="story-item" href="home.html"><span class="story-icon">${icon('mail')}</span><div><h3>A note from the heart</h3><p>Some things deserve to be written.</p></div></a><a class="story-item" href="third.html"><span class="story-icon">${icon('photo')}</span><div><h3>Moments to keep</h3><p>A little collection of your magic.</p></div></a></section>`;
   const closeButton = `<button class="icon-button close-dialog" aria-label="Close dialog">${icon('close')}</button>`;
@@ -77,7 +77,40 @@
       };
     });
   }
+  function staggerImages(root = document) {
+    const pending = [...root.querySelectorAll('img[data-src]')];
+    pending.forEach((img, index) => {
+      window.setTimeout(() => {
+        if (img.dataset.src) img.src = img.dataset.src;
+        img.removeAttribute('data-src');
+      }, index * 220);
+    });
+  }
+  // Warm the memory gallery quietly after the first page is interactive. One
+  // request at a time keeps phones responsive and avoids a connection burst.
+  function preloadMemoryImages() {
+    const urls = config.photos.map((item) => item.src ||
+      `https://ik.imagekit.io/b7hreicuc/${encodeURIComponent(item.file)}`);
+    let index = 0;
+    const parallel = 3;
+    const loadNext = () => {
+      if (index >= urls.length) return;
+      const url = urls[index++];
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = url;
+      image.onload = image.onerror = () => window.setTimeout(loadNext, 80);
+    };
+    const start = () => {
+      for (let slot = 0; slot < parallel; slot += 1) {
+        window.setTimeout(loadNext, slot * 80);
+      }
+    };
+    if ('requestIdleCallback' in window) window.requestIdleCallback(() => window.setTimeout(start, 900), { timeout: 1800 });
+    else window.setTimeout(start, 1200);
+  }
   prepareImages();
+  preloadMemoryImages();
   document.querySelectorAll('dialog.modal').forEach((dialog) => {
     dialog.querySelector('.close-dialog').addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (e) => {
@@ -501,10 +534,11 @@
           ' &nbsp; ⠿</span>' +
           (item.title
             ? '<span class="paper-note">' + icon('heart') + escape(item.title) + '</span>'
-            : '<img class="memory-photo" loading="lazy" decoding="async" draggable="false" alt="" src="' + photo(index) + '">');
+            : '<img class="memory-photo" loading="lazy" decoding="async" draggable="false" alt="" data-src="' + photo(index) + '">');
         grid.appendChild(card);
       });
       prepareImages(grid);
+      staggerImages(grid);
       arrange(true);
     }
     shuffleMemories();
